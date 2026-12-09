@@ -245,6 +245,7 @@ export const SettingsGeneral: Component = () => {
         >
           <Select
             appearance="inline"
+            aria-label={language.t("settings.general.row.language.title")}
             data-action="settings-language"
             options={languageOptions()}
             placement="bottom-end"
@@ -273,6 +274,7 @@ export const SettingsGeneral: Component = () => {
         >
           <Select
             appearance="inline"
+            aria-label={language.t("settings.general.row.shell.title")}
             data-action="settings-shell"
             options={shellOptions()}
             current={shellOptions().find((o) => o.value === currentShell()) ?? autoOption}
@@ -460,6 +462,7 @@ export const SettingsGeneral: Component = () => {
         >
           <Select
             appearance="inline"
+            aria-label={language.t("settings.general.row.colorScheme.title")}
             data-action="settings-color-scheme"
             options={colorSchemeOptions()}
             current={colorSchemeOptions().find((o) => o.value === theme.colorScheme())}
@@ -622,6 +625,7 @@ export const SettingsGeneral: Component = () => {
               (value) => settings.sounds.setAgentEnabled(value),
               (id) => settings.sounds.setAgent(id),
             )}
+            aria-label={language.t("settings.general.sounds.agent.title")}
             placement="bottom-end"
             gutter={6}
           />
@@ -640,6 +644,7 @@ export const SettingsGeneral: Component = () => {
               (value) => settings.sounds.setPermissionsEnabled(value),
               (id) => settings.sounds.setPermissions(id),
             )}
+            aria-label={language.t("settings.general.sounds.permissions.title")}
             placement="bottom-end"
             gutter={6}
           />
@@ -658,6 +663,7 @@ export const SettingsGeneral: Component = () => {
               (value) => settings.sounds.setErrorsEnabled(value),
               (id) => settings.sounds.setErrors(id),
             )}
+            aria-label={language.t("settings.general.sounds.errors.title")}
             placement="bottom-end"
             gutter={6}
           />

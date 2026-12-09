@@ -50,7 +50,7 @@ function FrameworkCard(props: { framework: ComplianceSummary["frameworks"][numbe
   // del framework: sin hallazgos mapeados no hay nada que auditar.
   const audited = () => props.framework.counts.deficient + props.framework.counts.partial > 0
   return (
-    <div class="flex flex-col gap-3 rounded-[4px] border border-border-weaker-base bg-bg-surface p-4 shadow-xs">
+    <div class="flex flex-col gap-3 rounded-sm border border-border-weaker-base bg-bg-surface p-4 shadow-xs">
       <div class="flex items-center justify-between gap-3">
         <div class="min-w-0">
           <div class="text-sm font-semibold text-text-primary">
@@ -117,9 +117,9 @@ function DriftRow(props: { event: ComplianceDriftEvent }) {
   const to = () => statusMeta(props.event.statusTo)
   const worsened = () => driftWorsened(props.event.statusFrom, props.event.statusTo)
   return (
-    <div class="flex items-center gap-3 rounded-[4px] border border-border-weaker-base bg-bg-surface px-3 py-2.5 shadow-xs">
+    <div class="flex items-center gap-3 rounded-sm border border-border-weaker-base bg-bg-surface px-3 py-2.5 shadow-xs">
       <div
-        class={`flex size-6 shrink-0 items-center justify-center rounded-[4px] ${
+        class={`flex size-6 shrink-0 items-center justify-center rounded-sm ${
           worsened() ? "bg-severity-bg-critical text-severity-fg-critical" : "bg-severity-bg-low text-severity-fg-low"
         }`}
       >
@@ -136,11 +136,11 @@ function DriftRow(props: { event: ComplianceDriftEvent }) {
         </div>
       </div>
       <div class="flex shrink-0 items-center gap-1.5 font-mono">
-        <span class={`rounded-[3px] border px-1.5 py-0.5 text-[10px] font-semibold ${from().badge}`}>
+        <span class={`rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold ${from().badge}`}>
           {language.t(from().labelKey)}
         </span>
         <span class="text-text-tertiary text-xs">→</span>
-        <span class={`rounded-[3px] border px-1.5 py-0.5 text-[10px] font-semibold ${to().badge}`}>
+        <span class={`rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold ${to().badge}`}>
           {language.t(to().labelKey)}
         </span>
       </div>
@@ -214,11 +214,20 @@ export default function CcmPage() {
               />
             }
           >
-            <EmptyState
-              icon={<Icon name="checklist" class="h-6 w-6" />}
-              title={language.t("ccm.noData.title")}
-              description={language.t("ccm.noData.body")}
-            />
+            <Show
+              when={summary.state !== "pending"}
+              fallback={
+                <div role="status" aria-busy="true" class="flex flex-1 items-center justify-center p-8">
+                  <span class="text-sm text-text-secondary">{language.t("common.loading")}</span>
+                </div>
+              }
+            >
+              <EmptyState
+                icon={<Icon name="checklist" class="h-6 w-6" />}
+                title={language.t("ccm.noData.title")}
+                description={language.t("ccm.noData.body")}
+              />
+            </Show>
           </Show>
         }
       >

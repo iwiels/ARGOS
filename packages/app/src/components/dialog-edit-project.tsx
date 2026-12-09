@@ -393,7 +393,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                   <div class="flex flex-wrap gap-1.5 pt-1">
                     <For each={parsedDomains()}>
                       {(domain) => (
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-xs font-mono bg-bg-surface-elevated text-text-primary border border-border-base">
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-mono bg-bg-surface-elevated text-text-primary border border-border-base">
                           <span>{domain}</span>
                           <button
                             type="button"
@@ -435,7 +435,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                   <div class="flex flex-wrap gap-1.5 pt-1">
                     <For each={parsedExcluded()}>
                       {(target) => (
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-xs font-mono bg-bg-surface-elevated text-text-secondary border border-border-base">
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-mono bg-bg-surface-elevated text-text-secondary border border-border-base">
                           <span>{target}</span>
                           <button
                             type="button"
@@ -482,7 +482,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                   <div class="flex flex-wrap gap-1.5 pt-1">
                     <For each={parsedCidrs()}>
                       {(cidr) => (
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-xs font-mono bg-bg-surface-elevated text-text-primary border border-border-base">
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-mono bg-bg-surface-elevated text-text-primary border border-border-base">
                           <span>{cidr}</span>
                           <button
                             type="button"
@@ -505,7 +505,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
           <Show when={activeTab() === "traffic"}>
             <div class="flex flex-col gap-5">
               <div class="flex flex-col gap-2">
-                <label class="text-xs font-medium text-text-primary">
+                <label for="project-max-rps" class="text-xs font-medium text-text-primary">
                   {language.t("dialog.project.edit.traffic.rateLimit")}
                 </label>
                 <p class="text-11-regular text-text-tertiary">
@@ -513,12 +513,13 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                 </p>
                 <div class="flex items-center gap-3">
                   <input
+                    id="project-max-rps"
                     type="number"
                     min="0"
                     max="1000"
                     value={store.maxRPS}
                     onInput={(e) => setStore("maxRPS", Number(e.currentTarget.value) || 0)}
-                    class="h-8 w-24 px-2.5 rounded-[3px] border border-border-base bg-bg-surface text-text-primary font-mono text-xs focus:outline-none focus:border-accent"
+                    class="h-8 w-24 px-2.5 rounded-sm border border-border-base bg-bg-surface text-text-primary font-mono text-xs focus:border-accent"
                   />
                   <div class="flex items-center gap-1">
                     <For each={RPS_PRESETS}>
@@ -526,7 +527,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                         <button
                           type="button"
                           onClick={() => setStore("maxRPS", preset)}
-                          class="px-2 py-1 text-xs font-mono rounded-[3px] border transition-colors"
+                          class="px-2 py-1 text-xs font-mono rounded-sm border transition-colors"
                           classList={{
                             "border-accent bg-accent/15 text-accent font-semibold": store.maxRPS === preset,
                             "border-border-base text-text-secondary hover:border-border-strong": store.maxRPS !== preset,
@@ -541,7 +542,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
               </div>
 
               <div class="flex flex-col gap-2 pt-2 border-t border-border-weaker-base">
-                <label class="text-xs font-medium text-text-primary">
+                <label for="project-max-concurrency" class="text-xs font-medium text-text-primary">
                   {language.t("dialog.project.edit.traffic.concurrency")}
                 </label>
                 <p class="text-11-regular text-text-tertiary">
@@ -549,12 +550,13 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                 </p>
                 <div class="flex items-center gap-3">
                   <input
+                    id="project-max-concurrency"
                     type="number"
                     min="1"
                     max="64"
                     value={store.maxConcurrency}
                     onInput={(e) => setStore("maxConcurrency", Math.max(1, Number(e.currentTarget.value) || 1))}
-                    class="h-8 w-24 px-2.5 rounded-[3px] border border-border-base bg-bg-surface text-text-primary font-mono text-xs focus:outline-none focus:border-accent"
+                    class="h-8 w-24 px-2.5 rounded-sm border border-border-base bg-bg-surface text-text-primary font-mono text-xs focus:border-accent"
                   />
                   <div class="flex items-center gap-1">
                     <For each={CONCURRENCY_PRESETS}>
@@ -562,7 +564,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                         <button
                           type="button"
                           onClick={() => setStore("maxConcurrency", preset)}
-                          class="px-2 py-1 text-xs font-mono rounded-[3px] border transition-colors"
+                          class="px-2 py-1 text-xs font-mono rounded-sm border transition-colors"
                           classList={{
                             "border-accent bg-accent/15 text-accent font-semibold": store.maxConcurrency === preset,
                             "border-border-base text-text-secondary hover:border-border-strong":
@@ -597,7 +599,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
               </div>
 
               {/* Safe Mode Toggle */}
-              <div class="flex items-center justify-between p-3 rounded-[3px] border border-border-base bg-bg-surface-elevated mt-1">
+              <div class="flex items-center justify-between p-3 rounded-sm border border-border-base bg-bg-surface-elevated mt-1">
                 <div class="flex flex-col gap-0.5">
                   <span class="text-xs font-medium text-text-primary">
                     {language.t("dialog.project.edit.traffic.safeMode")}
@@ -623,16 +625,16 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
               />
 
               <div class="flex flex-col gap-2">
-                <label class="text-xs font-medium text-text-primary">
+                <span id="project-modality-label" class="text-xs font-medium text-text-primary">
                   {language.t("dialog.project.edit.modality.title")}
-                </label>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                </span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="group" aria-labelledby="project-modality-label">
                   {/* Black-Box */}
-                  <div
-                    role="button"
-                    tabIndex={0}
+                  <button
+                    type="button"
+                    aria-pressed={store.modality === "black-box"}
                     onClick={() => setStore("modality", "black-box")}
-                    class="p-3 rounded-[3px] border cursor-pointer transition-colors flex flex-col justify-between gap-2"
+                    class="w-full text-left p-3 rounded-sm border cursor-pointer transition-colors flex flex-col justify-between gap-2"
                     classList={{
                       "border-accent bg-accent/10": store.modality === "black-box",
                       "border-border-base hover:border-border-strong bg-bg-surface": store.modality !== "black-box",
@@ -649,13 +651,13 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                     <p class="text-[11px] text-text-tertiary leading-normal">
                       {language.t("dialog.project.edit.modality.blackbox.desc")}
                     </p>
-                  </div>
+                  </button>
 
-                  <div
-                    role="button"
-                    tabIndex={0}
+                  <button
+                    type="button"
+                    aria-pressed={store.modality === "grey-box"}
                     onClick={() => setStore("modality", "grey-box")}
-                    class="p-3 rounded-[3px] border cursor-pointer transition-colors flex flex-col justify-between gap-2"
+                    class="w-full text-left p-3 rounded-sm border cursor-pointer transition-colors flex flex-col justify-between gap-2"
                     classList={{
                       "border-accent bg-accent/10": store.modality === "grey-box",
                       "border-border-base hover:border-border-strong bg-bg-surface": store.modality !== "grey-box",
@@ -672,13 +674,13 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                     <p class="text-[11px] text-text-tertiary leading-normal">
                       {language.t("dialog.project.edit.modality.greybox.desc")}
                     </p>
-                  </div>
+                  </button>
 
-                  <div
-                    role="button"
-                    tabIndex={0}
+                  <button
+                    type="button"
+                    aria-pressed={store.modality === "white-box"}
                     onClick={() => setStore("modality", "white-box")}
-                    class="p-3 rounded-[3px] border cursor-pointer transition-colors flex flex-col justify-between gap-2"
+                    class="w-full text-left p-3 rounded-sm border cursor-pointer transition-colors flex flex-col justify-between gap-2"
                     classList={{
                       "border-accent bg-accent/10": store.modality === "white-box",
                       "border-border-base hover:border-border-strong bg-bg-surface": store.modality !== "white-box",
@@ -695,7 +697,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                     <p class="text-[11px] text-text-tertiary leading-normal">
                       {language.t("dialog.project.edit.modality.whitebox.desc")}
                     </p>
-                  </div>
+                  </button>
                 </div>
               </div>
 
@@ -708,7 +710,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                     onMouseLeave={() => setStore("iconHover", false)}
                   >
                     <div
-                      class="relative size-14 rounded-[3px] transition-colors cursor-pointer border"
+                      class="relative size-14 rounded-sm transition-colors cursor-pointer border"
                       classList={{
                         "border-accent bg-accent/15": store.dragOver,
                         "border-border-base hover:border-border-strong": !store.dragOver,
@@ -751,7 +753,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                       </Show>
                     </div>
                     <div
-                      class="absolute inset-0 size-14 bg-surface-raised-stronger-non-alpha/90 rounded-[3px] z-10 pointer-events-none flex items-center justify-center transition-opacity"
+                      class="absolute inset-0 size-14 bg-surface-raised-stronger-non-alpha/90 rounded-sm z-10 pointer-events-none flex items-center justify-center transition-opacity"
                       classList={{
                         "opacity-100": store.iconHover && !store.iconOverride,
                         "opacity-0": !(store.iconHover && !store.iconOverride),
@@ -760,7 +762,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                       <Icon name="cloud-upload" size="small" class="text-icon-on-interactive-base" />
                     </div>
                     <div
-                      class="absolute inset-0 size-14 bg-surface-raised-stronger-non-alpha/90 rounded-[3px] z-10 pointer-events-none flex items-center justify-center transition-opacity"
+                      class="absolute inset-0 size-14 bg-surface-raised-stronger-non-alpha/90 rounded-sm z-10 pointer-events-none flex items-center justify-center transition-opacity"
                       classList={{
                         "opacity-100": store.iconHover && !!store.iconOverride,
                         "opacity-0": !(store.iconHover && !!store.iconOverride),
@@ -771,6 +773,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                   </div>
                   <input
                     id="icon-upload"
+                    aria-label={language.t("dialog.project.edit.icon.hint")}
                     ref={(el) => {
                       iconInput = el
                     }}
@@ -797,7 +800,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                           aria-label={language.t("dialog.project.edit.color.select", { color })}
                           aria-pressed={store.color === color}
                           classList={{
-                            "flex items-center justify-center size-8 p-0.5 rounded-[3px] overflow-hidden transition-colors cursor-pointer": true,
+                            "flex items-center justify-center size-8 p-0.5 rounded-sm overflow-hidden transition-colors cursor-pointer": true,
                             "border-2 border-accent": store.color === color,
                             "border border-border-base hover:border-border-strong": store.color !== color,
                           }}
@@ -819,7 +822,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
               </Show>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border-weaker-base">
-                <div class="flex flex-col gap-1 p-2.5 rounded-[3px] bg-bg-surface-elevated border border-border-weaker-base">
+                <div class="flex flex-col gap-1 p-2.5 rounded-sm bg-bg-surface-elevated border border-border-weaker-base">
                   <span class="text-[10px] uppercase font-mono tracking-wider text-text-tertiary">
                     {language.t("dialog.project.edit.worktree")}
                   </span>
@@ -827,7 +830,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                     {props.project.worktree}
                   </span>
                 </div>
-                <div class="flex flex-col gap-1 p-2.5 rounded-[3px] bg-bg-surface-elevated border border-border-weaker-base">
+                <div class="flex flex-col gap-1 p-2.5 rounded-sm bg-bg-surface-elevated border border-border-weaker-base">
                   <span class="text-[10px] uppercase font-mono tracking-wider text-text-tertiary">
                     {language.t("dialog.project.edit.id")}
                   </span>
@@ -841,7 +844,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
 
           <Show when={activeTab() === "webhook" && isRealProject()}>
             <div class="flex flex-col gap-4">
-              <div class="flex items-center justify-between p-3 rounded-[3px] border border-border-base bg-bg-surface-elevated">
+              <div class="flex items-center justify-between p-3 rounded-sm border border-border-base bg-bg-surface-elevated">
                 <div class="flex flex-col gap-0.5">
                   <label class="text-xs font-medium text-text-primary">
                     {language.t("dialog.project.edit.webhook.title")}
@@ -870,6 +873,7 @@ export function DialogEditProject(props: { project: LocalProject; server: Server
                 <div class="flex flex-col gap-1.5">
                   <label class="text-xs font-medium text-text-weak">{language.t("dialog.project.edit.webhook.format")}</label>
                   <Select
+                    aria-label={language.t("dialog.project.edit.webhook.format")}
                     appearance="inline"
                     options={WEBHOOK_FORMATS}
                     current={store.webhookFormat}

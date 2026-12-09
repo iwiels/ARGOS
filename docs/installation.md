@@ -10,9 +10,9 @@ The Windows desktop keeps the Electron interface and runs the Argos server in a 
 
 1. Install WSL without adding a general-purpose distro: `wsl --install --no-distribution`. Restart Windows if requested, then run `wsl --update`.
 2. Start Argos. It downloads and verifies the architecture-matched Debian Slim rootfs, imports `ArgosRuntime` as WSL 2, and provisions the version-matched Linux server there. The distro uses a non-sudo `argos` account and is stored in Argos's application data directory.
-3. To enable container-based web audits, use Docker Desktop with its WSL 2 engine and enable **Settings > Resources > WSL Integration > ArgosRuntime** after Argos creates the distro. If Docker is unavailable, Argos reports the setup step and blocks audits; it never falls back to scanners running on Windows or directly on the host.
+3. To enable container-based web audits, use Docker Desktop with its WSL 2 engine and enable **Settings > Resources > WSL Integration > ArgosRuntime** after Argos creates the distro. The in-app runtime notice on Windows can install Docker Desktop (via winget, after the standard Windows elevation prompt) and start it for you, and it re-checks automatically while visible: enable the integration above, then press **Check now** — no restart should be needed, and if the server inside `ArgosRuntime` dies (for example when Docker Desktop restarts its WSL VM), Argos respawns it automatically. If Docker is unavailable, Argos reports the setup step and blocks audits; it never falls back to scanners running on Windows or directly on the host.
 
-Argos does not install Docker Desktop or run privileged Windows package-management commands. It installs only the userland packages needed by its private Debian runtime. Current CI does not provision WSL 2 or run a full Windows audit, so treat Windows installer support as unverified until a Windows/WSL end-to-end job passes.
+Argos does not install a Docker engine on Linux or run privileged Windows package-management commands beyond the user-confirmed WSL and Docker Desktop installs described above. It installs only the userland packages needed by its private Debian runtime. Current CI does not provision WSL 2 or run a full Windows audit, so treat Windows installer support as unverified until a Windows/WSL end-to-end job passes.
 
 Browser authentication profiles require protected OS storage. On Linux, configure GNOME Keyring/Secret Service or KWallet before saving a profile; Argos disables profile storage when Electron cannot use a supported secure backend.
 
@@ -28,7 +28,7 @@ macOS retains its native server and packaging flow. Web and browser scanning sta
 
 ## Build from source
 
-Use Node.js 22.13.0 or newer, `pnpm@11.8.0` as pinned in `package.json`, Bun 1.3.14 to match CI, and the Go version declared in `argos-bin/go.mod` (currently 1.26.3). The pinned pnpm 11 does not support Node 20; see [pnpm compatibility](https://pnpm.io/installation#compatibility).
+Use Node.js 22.13.0 or newer, `pnpm@11.8.0` as pinned in `package.json` (activate it with `corepack enable` — do not install pnpm globally with `pnpm add -g pnpm`), Bun 1.3.14 to match CI, and the Go version declared in `argos-bin/go.mod` (currently 1.26.3). Run every command from the root of the cloned repository (`ERR_PNPM_NO_IMPORTER_MANIFEST_FOUND` means you are outside it). The pinned pnpm 11 does not support Node 20; see [pnpm compatibility](https://pnpm.io/installation#compatibility).
 
 ```bash
 git clone https://github.com/iwiels/ARGOS.git argos
@@ -54,20 +54,14 @@ pnpm --filter @argos/desktop package:linux
 
 The output is written to `packages/desktop/dist/`. The default channel is `dev`. These commands do not publish packages or configure an update feed. macOS packaging is configured for signing and notarization and may require the corresponding credentials.
 
-To include the worker needed by web auditing on Linux or Windows/WSL2, install Docker with Buildx first and make builds for the target Linux architecture available, natively or through emulation. `prebuild` selects the host architecture; the worker builder processes the Linux binary directories present under `argos-bin/bin/`. Before running `prebuild`, set both build flags in the same shell:
+To include the worker needed by web auditing on Linux or Windows/WSL2, install Docker with Buildx first and make builds for the target Linux architecture available, natively or through emulation. `prebuild` selects the host architecture; the worker builder processes the Linux binary directories present under `argos-bin/bin/`.
 
-```bash
-export ARGOS_BUILD_LINUX_WORKER_IMAGE=1
-export ARGOS_REQUIRE_LINUX_WORKER_IMAGE=1
-```
+Both `predev` (used by `pnpm dev`) and `prebuild` build the worker automatically when Docker is reachable and no current worker package exists, and warn when Docker is unavailable instead of failing silently. The environment variables are now overrides rather than requirements:
 
-In PowerShell, use:
+- `ARGOS_BUILD_LINUX_WORKER_IMAGE=1` forces a worker rebuild (in PowerShell: `$env:ARGOS_BUILD_LINUX_WORKER_IMAGE = "1"` before running the command).
+- `ARGOS_BUILD_LINUX_WORKER_IMAGE=0` skips the worker build.
+- `ARGOS_REQUIRE_LINUX_WORKER_IMAGE=1` makes a missing or failed worker package an error, which is what CI uses.
 
-```powershell
-$env:ARGOS_BUILD_LINUX_WORKER_IMAGE = "1"
-$env:ARGOS_REQUIRE_LINUX_WORKER_IMAGE = "1"
-```
-
-Then run `prebuild`, `build`, and the matching package command above. `prebuild` builds the Go binaries, prepares the Linux server payload, and builds the worker images when requested. It downloads pinned runtime assets and browser dependencies, so the first build needs network access and Docker storage. `ARGOS_REQUIRE_LINUX_WORKER_IMAGE=1` makes a missing worker package an error. The build records browser availability per architecture; an image built under emulation can package successfully with browser scanning disabled. Installing Docker alone does not add the worker to an existing package.
+The `package:*` scripts run `prebuild` for you, so packaging is a single command (for example `pnpm --filter @argos/desktop package:win`). `prebuild` builds the Go binaries, prepares the Linux server payload, and builds the worker images when Docker is available or forced. It downloads pinned runtime assets and browser dependencies, so the first build needs network access and Docker storage. The build records browser availability per architecture; an image built under emulation can package successfully with browser scanning disabled. Installing Docker alone does not add the worker to an existing package — rebuild or reinstall it.
 
 Before scanning, configure the model provider you intend to use and verify that every target is authorized and inside the engagement scope. See [Privacy and telemetry](../PRIVACY.md) for information about data sent to model providers and optional telemetry.

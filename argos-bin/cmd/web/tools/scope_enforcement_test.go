@@ -157,8 +157,6 @@ func TestRegisterAllBlocksHostOnlyProbesInContainerRequiredProfile(t *testing.T)
 
 	wantReasons := map[string]string{
 		"web.smuggle": "raw tcp",
-		"web.sqli":    "nuclei/sqlmap",
-		"web.ssrf":    "oob callback",
 	}
 	for name, reason := range wantReasons {
 		handler := server.GetToolHandler(name)
@@ -169,6 +167,34 @@ func TestRegisterAllBlocksHostOnlyProbesInContainerRequiredProfile(t *testing.T)
 		if errObj == nil || !strings.Contains(strings.ToLower(errObj.Message), "worker") || !strings.Contains(strings.ToLower(errObj.Message), reason) {
 			t.Fatalf("tool %q error = %v, want its explicit worker limitation %q", name, errObj, reason)
 		}
+	}
+
+	sqliHandler := server.GetToolHandler("web.sqli")
+	if sqliHandler == nil {
+		t.Fatal("tool \"web.sqli\" was not registered")
+	}
+	for _, params := range []string{
+		`{"target":"https://target.example.test","mode":"confirm"}`,
+		`{"target":"https://target.example.test","mode":"impact"}`,
+		`{"target":"https://target.example.test","confirm":true}`,
+	} {
+		_, errObj := sqliHandler(mcp.ToolContext{}, json.RawMessage(params))
+		if errObj == nil || !strings.Contains(strings.ToLower(errObj.Message), "sqlmap") || !strings.Contains(strings.ToLower(errObj.Message), "unavailable") {
+			t.Fatalf("web.sqli confirm with %s error = %v, want the sqlmap worker limitation", params, errObj)
+		}
+	}
+	_, detectErr := sqliHandler(mcp.ToolContext{}, json.RawMessage(`{"target":"https://target.example.test","mode":"detect"}`))
+	if detectErr != nil && strings.Contains(detectErr.Message, "sqlmap confirmation requires") {
+		t.Fatalf("web.sqli detect must not be blocked by the sqlmap limitation, got %v", detectErr)
+	}
+
+	ssrfHandler := server.GetToolHandler("web.ssrf")
+	if ssrfHandler == nil {
+		t.Fatal("tool \"web.ssrf\" was not registered")
+	}
+	_, ssrfErr := ssrfHandler(mcp.ToolContext{}, json.RawMessage(`{"target":"https://target.example.test","parameter":"url"}`))
+	if ssrfErr != nil && strings.Contains(ssrfErr.Message, "no probe was run") {
+		t.Fatalf("web.ssrf must route through the worker instead of the unavailable stub, got %v", ssrfErr)
 	}
 }
 

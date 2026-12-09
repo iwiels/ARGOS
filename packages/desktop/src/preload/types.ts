@@ -63,10 +63,19 @@ export type LocalSubnet = {
   interfaceName: string
 }
 
+export type DockerDesktopResult = {
+  installed: boolean
+  started: boolean
+  path: string | null
+  error: string | null
+}
+
 export type ElectronAPI = {
   killSidecar: () => Promise<void>
   awaitInitialization: () => Promise<ServerReadyData>
   refreshRuntimeTools: () => Promise<Record<string, WslToolAvailability> | null>
+  startDockerDesktop: () => Promise<DockerDesktopResult>
+  installDockerDesktop: () => Promise<DockerDesktopResult>
   wslServers: WslServersAPI
   authProfiles: {
     list: (sessionID: string) => Promise<AuthProfileMetadata[]>

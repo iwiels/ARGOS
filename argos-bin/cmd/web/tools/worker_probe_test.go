@@ -200,6 +200,78 @@ func TestWorkerProbeHandlerRejectsIncompleteGatewayResponse(t *testing.T) {
 	}
 }
 
+func TestWorkerProbeArtifactFetchesRemoteAssetThroughWorker(t *testing.T) {
+	call := controllerScopeCall("ses_artifact_fetch", "call_artifact_fetch", nil, []string{"app.example.test"})
+	memoryDir := t.TempDir()
+	call.MemoryDir = memoryDir
+	params := json.RawMessage(`{"target":"https://app.example.test/app.js"}`)
+	requestSHA256, err := workerprobe.RequestDigest(workerProbeTestRequest(call, "web.artifact", params))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resultJSON, err := json.Marshal(map[string]any{
+		"tool":          "web.artifact",
+		"target":        "https://app.example.test/app.js",
+		"findings":      []any{},
+		"content":       "console.log(1)\nconsole.log(2)",
+		"original_size": 29,
+		"fetched":       true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	workerResponse, err := json.Marshal(workerprobe.Response{
+		Protocol:      workerprobe.ProtocolVersion,
+		Complete:      true,
+		RequestSHA256: requestSHA256,
+		Result:        resultJSON,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	executor := &workerProbeTestExecutor{stdout: string(workerResponse)}
+	setWorkerProbeTestExecutor(t, executor)
+
+	server := mcp.NewServer(mcp.ServerInfo{Name: "argos-web-test"})
+	RegisterAll(server, &Env{RequireWorkerProxy: true, MemoryDir: memoryDir})
+	result, errObj := server.GetToolHandler("web.artifact")(call, params)
+	if errObj != nil {
+		t.Fatalf("web.artifact returned an error: %+v", errObj)
+	}
+	if executor.calls != 1 || executor.spec.Path != "/usr/local/bin/argos-worker-probe" || executor.spec.NetworkMode != "scope-gateway" {
+		t.Fatalf("worker calls=%d spec=%+v", executor.calls, executor.spec)
+	}
+	if executor.spec.MaxOut != 12<<20 {
+		t.Fatalf("artifact worker MaxOut=%d, want %d", executor.spec.MaxOut, 12<<20)
+	}
+	resultMap, ok := result.(map[string]interface{})
+	if !ok || resultMap["status"] != "completed" || resultMap["artifact_id"] == "" {
+		t.Fatalf("result = %v, want a completed host-side artifact result", result)
+	}
+}
+
+func TestWorkerProbeArtifactInlineContentSkipsWorker(t *testing.T) {
+	call := controllerScopeCall("ses_artifact_inline", "call_artifact_inline", nil, []string{"app.example.test"})
+	memoryDir := t.TempDir()
+	call.MemoryDir = memoryDir
+	executor := &workerProbeTestExecutor{}
+	setWorkerProbeTestExecutor(t, executor)
+
+	server := mcp.NewServer(mcp.ServerInfo{Name: "argos-web-test"})
+	RegisterAll(server, &Env{RequireWorkerProxy: true, MemoryDir: memoryDir})
+	result, errObj := server.GetToolHandler("web.artifact")(call, json.RawMessage(`{"target":"https://app.example.test/app.js","content":"console.log(3)"}`))
+	if errObj != nil {
+		t.Fatalf("web.artifact inline returned an error: %+v", errObj)
+	}
+	if executor.calls != 0 {
+		t.Fatalf("inline artifact must not call the worker, got %d calls", executor.calls)
+	}
+	resultMap, ok := result.(map[string]interface{})
+	if !ok || resultMap["status"] != "completed" || resultMap["artifact_id"] == "" {
+		t.Fatalf("result = %v, want a completed host-side artifact result", result)
+	}
+}
+
 func TestWorkerProbeHandlerBlocksWhenContainerRuntimeFails(t *testing.T) {
 	executor := &workerProbeTestExecutor{err: errors.New("Docker is unavailable")}
 	setWorkerProbeTestExecutor(t, executor)

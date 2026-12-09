@@ -361,8 +361,8 @@ export function FindingInspector(props: {
               !f()!.persisted
                 ? "cursor-not-allowed bg-bg-elevated text-text-tertiary"
                 : props.reverifying
-                  ? "cursor-wait bg-accent text-accent-contrast opacity-70"
-                  : "bg-accent text-accent-contrast hover:bg-accent/90"
+                  ? "cursor-wait bg-accent text-accent-fg opacity-70"
+                  : "bg-accent text-accent-fg hover:bg-accent/90"
             }`}
           >
             {props.reverifying

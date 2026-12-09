@@ -55,7 +55,7 @@ func RegisterXSS(s *mcp.Server, env *Env) {
 			res := baseResult("web.xss", target, r)
 			env.publishFindings(res, fs)
 			res["truncated"] = truncated
-			res["summary"] = fmt.Sprintf("%d posibles XSS", len(fs))
+			res["summary"] = markInconclusive(res, r, fmt.Sprintf("%d posibles XSS", len(fs)))
 			if installed {
 				res["installed"] = "dalfox " + env.Spec("dalfox").Version
 			}

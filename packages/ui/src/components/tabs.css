@@ -57,7 +57,7 @@
 
 [data-component="tabs"] [data-slot="tabs-trigger"]:focus-visible {
   outline: none;
-  box-shadow: none;
+  box-shadow: inset 0 0 0 2px var(--focus-ring);
 }
 
 [data-component="tabs"] [data-slot="tabs-close-button"] {
@@ -66,8 +66,8 @@
   padding: 0;
   background: transparent;
   font: inherit;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   margin-left: -5px;
   flex: none;
   display: flex;

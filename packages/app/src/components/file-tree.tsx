@@ -95,7 +95,7 @@ const buildDragImage = (target: HTMLElement) => {
     "flex items-center gap-x-2 px-2 py-1 bg-bg-surface rounded-md border border-border-base text-12-regular text-text-strong"
   image.style.position = "absolute"
   image.style.top = "-1000px"
-  image.innerHTML = icon.outerHTML + text.outerHTML
+  image.append(icon.cloneNode(true), text.cloneNode(true))
   return image
 }
 

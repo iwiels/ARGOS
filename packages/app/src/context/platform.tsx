@@ -29,6 +29,13 @@ export type FatalRendererErrorLog = {
   os?: DesktopOS
 }
 
+export type DockerDesktopResult = {
+  installed: boolean
+  started: boolean
+  path: string | null
+  error: string | null
+}
+
 type PlatformBase = {
   /** App version */
   version?: string
@@ -83,6 +90,12 @@ type PlatformBase = {
 
   /** Re-probe the local runtime tools without restarting the app (desktop only) */
   refreshRuntimeTools?: () => Promise<Record<string, WslToolAvailability> | null>
+
+  /** Install Docker Desktop on Windows (elevated via winget; desktop Windows only) */
+  installDockerDesktop?: () => Promise<DockerDesktopResult>
+
+  /** Start Docker Desktop on Windows when installed but not running (desktop Windows only) */
+  startDockerDesktop?: () => Promise<DockerDesktopResult>
 
   /** Get the preferred display backend (desktop only) */
   getDisplayBackend?: () => Promise<DisplayBackend | null> | DisplayBackend | null

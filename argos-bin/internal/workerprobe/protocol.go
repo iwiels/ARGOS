@@ -17,11 +17,13 @@ const (
 )
 
 var supportedTools = map[string]struct{}{
+	"web.artifact":         {},
 	"web.csrf":             {},
 	"web.graphql":          {},
 	"web.jwt":              {},
 	"web.oauth":            {},
 	"web.prompt_injection": {},
+	"web.ssrf":             {},
 	"web.ssti":             {},
 }
 

@@ -127,6 +127,27 @@ func RegisterSqli(s *mcp.Server, env *Env) {
 	)
 }
 
+func sqliWorkerModeGuard(original mcp.ToolHandler) mcp.ToolHandler {
+	return func(ctx mcp.ToolContext, params json.RawMessage) (interface{}, *mcp.ErrorObj) {
+		var probe struct {
+			Mode    string `json:"mode"`
+			Confirm bool   `json:"confirm"`
+			Impact  bool   `json:"impact"`
+		}
+		if err := json.Unmarshal(params, &probe); err != nil {
+			return original(ctx, params)
+		}
+		mode, modeErr := resolveSqliMode(probe.Mode, probe.Confirm, probe.Impact)
+		if modeErr != nil {
+			return original(ctx, params)
+		}
+		if mode == sqliModeConfirm || mode == sqliModeImpact {
+			return nil, &mcp.ErrorObj{Code: -32002, Message: "web.sqli mode confirm/impact is unavailable: sqlmap confirmation requires Python and sqlmap inside the worker image, which the Linux-first profile does not provide; no scan was run. Mode detect (nuclei + native detector) is available."}
+		}
+		return original(ctx, params)
+	}
+}
+
 func canRunNativeSqli(result *runResult) bool {
 	return result != nil && result.Sandboxed && result.ExitCode == 0 && !result.TimedOut
 }
@@ -341,7 +362,6 @@ type sqliTemplate struct {
 	method     string
 	target     string
 }
-
 
 // detectSQLiSpec runs the native differential detector over every parameter
 // slot of the request described by spec.

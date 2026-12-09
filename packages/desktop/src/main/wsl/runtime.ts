@@ -504,7 +504,7 @@ export async function probeWslDistro(name: string, opts?: ProbeWslDistroOptions)
   const script = [
     ...buildWslCommandAvailabilityScript(),
     'docker_path="$(command -v docker 2>/dev/null || true)"',
-    'docker_version=; if [ -n "$docker_path" ]; then docker_version=$(docker info --format "{{.ServerVersion}}" 2>/dev/null || true); fi',
+    'docker_version=; if [ -n "$docker_path" ]; then for docker_try in 1 2 3 4 5 6; do docker_version=$(docker info --format "{{.ServerVersion}}" 2>/dev/null || true); [ -n "$docker_version" ] && break; sleep 2; done; fi',
     `docker_worker_image_id=; if [ -n "$docker_version" ] && [ -n ${shellEscape(opts?.workerImageId ?? "")} ]; then docker_worker_image_id=$(docker image inspect --format "{{.Id}}" ${shellEscape(opts?.workerImageId ?? "")} 2>/dev/null || true); fi`,
     ...(opts?.browserWorkerExpected && opts.workerImageId
       ? [

@@ -186,6 +186,9 @@ func RegisterScan(s *mcp.Server, env *Env) {
 				return nil, e
 			}
 			timeout := clampTimeout(input.Timeout, 180)
+			if input.Headless && !env.BrowserWorkerAvailable {
+				return nil, &mcp.ErrorObj{Code: -32002, Message: "web.scan headless unavailable: the packaged Chromium worker failed its preflight (browserAvailable=false); rerun with headless=false or rebuild the worker"}
+			}
 			scanCtx := toolContext(ctx)
 			started := time.Now()
 
@@ -831,11 +834,24 @@ func invalidParams(err error) *mcp.ErrorObj {
 }
 
 func clampTimeout(sec, def int) int {
-	if sec <= 0 {
-		return def
+	capSeconds := 285
+	if raw := os.Getenv("ARGOS_MCP_TIMEOUT_MS"); raw != "" {
+		if ms, err := strconv.Atoi(raw); err == nil && ms > 0 {
+			capSeconds = ms/1000 - 15
+		}
 	}
-	if sec > 300 {
-		return 300
+	if capSeconds < 10 {
+		capSeconds = 10
 	}
-	return sec
+	budget := def
+	if sec > 0 {
+		budget = sec
+	}
+	if budget > capSeconds {
+		return capSeconds
+	}
+	if budget <= 0 {
+		return capSeconds
+	}
+	return budget
 }

@@ -14,6 +14,8 @@ const api: ElectronAPI = {
   killSidecar: () => ipcRenderer.invoke("kill-sidecar"),
   awaitInitialization: () => ipcRenderer.invoke("await-initialization"),
   refreshRuntimeTools: () => ipcRenderer.invoke("refresh-runtime-tools"),
+  startDockerDesktop: () => ipcRenderer.invoke("start-docker-desktop"),
+  installDockerDesktop: () => ipcRenderer.invoke("install-docker-desktop"),
   wslServers: {
     getState: () => ipcRenderer.invoke("wsl-servers-get-state"),
     subscribe: (cb) => {

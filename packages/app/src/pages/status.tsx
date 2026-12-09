@@ -20,10 +20,10 @@ function StatusCard(props: {
   const dotClass = () => {
     const map: Record<string, string> = {
       healthy: "bg-accent",
-      warning: "bg-severity-bg-high",
-      critical: "bg-severity-bg-critical",
-      offline: "bg-bg-elevated",
-      unknown: "bg-bg-elevated",
+      warning: "bg-severity-fg-high",
+      critical: "bg-severity-fg-critical",
+      offline: "bg-text-tertiary",
+      unknown: "bg-text-tertiary",
     }
     return map[props.status] ?? map.unknown
   }
@@ -67,12 +67,12 @@ function StatusCard(props: {
 function HealthDot(props: { healthy?: boolean; status?: string }) {
   const dotClass = () => {
     if (props.healthy === true) return "bg-accent"
-    if (props.healthy === false) return "bg-severity-bg-critical"
+    if (props.healthy === false) return "bg-severity-fg-critical"
     const status = props.status
     if (status === "connected") return "bg-accent"
-    if (status === "failed" || status === "needs_client_registration") return "bg-severity-bg-critical"
-    if (status === "needs_auth") return "bg-severity-bg-high"
-    return "bg-bg-elevated"
+    if (status === "failed" || status === "needs_client_registration") return "bg-severity-fg-critical"
+    if (status === "needs_auth") return "bg-severity-fg-high"
+    return "bg-text-tertiary"
   }
   return <span class={`size-1.5 rounded-full shrink-0 ${dotClass()}`} />
 }
@@ -80,9 +80,9 @@ function HealthDot(props: { healthy?: boolean; status?: string }) {
 function SectionTitle(props: { label: string; count?: number }) {
   return (
     <div class="flex items-center gap-2 px-3 py-1.5">
-      <span class="text-xs font-medium uppercase tracking-wide text-text-secondary">
+      <h2 class="text-xs font-medium uppercase tracking-wide text-text-secondary">
         {props.label}
-      </span>
+      </h2>
       <Show when={props.count !== undefined}>
         <span class="text-xs font-mono text-text-secondary tabular-nums">({props.count})</span>
       </Show>
@@ -206,15 +206,15 @@ export default function StatusPage() {
             <span>{language.t("status.title")}</span>
             <span class={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium border ${
               overallStatus() === "healthy" ? "border-border-default text-accent bg-bg-surface" :
-              overallStatus() === "warning" ? "border-border-default text-severity-fg-high bg-severity-bg-high" :
-              overallStatus() === "critical" ? "border-border-strong text-severity-fg-critical bg-severity-bg-critical" :
+              overallStatus() === "warning" ? "border-border-default text-severity-fg-high bg-severity-fg-high" :
+              overallStatus() === "critical" ? "border-border-strong text-severity-fg-critical bg-severity-fg-critical" :
               "border-border-default text-text-secondary bg-bg-surface"
             }`}>
               <span class={`size-1.5 rounded-full ${
                 overallStatus() === "healthy" ? "bg-accent" :
                 overallStatus() === "warning" ? "bg-severity-fg-high" :
                 overallStatus() === "critical" ? "bg-severity-fg-critical" :
-                "bg-bg-elevated"
+                "bg-text-tertiary"
               }`} />
               {overallStatus() === "healthy" ? language.t("status.overall.healthy") :
                overallStatus() === "warning" ? language.t("status.overall.warning") :
@@ -336,7 +336,7 @@ export default function StatusPage() {
               <For each={activeSessions().slice(0, 8)}>
                 {(s) => (
                   <div class="flex items-center gap-2 px-3 py-1.5">
-                    <span class="size-1.5 rounded-full bg-accent animate-pulse" />
+                    <span class="size-1.5 rounded-full bg-accent animate-pulse motion-reduce:animate-none" />
                     <span class="text-xs font-mono text-text-secondary truncate">{s.id.slice(0, 12)}…</span>
                     <span class="text-xs text-text-secondary font-mono ml-auto">{s.type}</span>
                   </div>

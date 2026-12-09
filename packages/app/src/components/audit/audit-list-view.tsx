@@ -47,7 +47,7 @@ function AuditRowSkeleton(props: { count?: number }) {
       <For each={rows()}>
         {(i) => (
           <div
-            class="h-16 rounded-lg bg-bg-base opacity-60 animate-pulse"
+            class="h-16 rounded-lg bg-bg-base opacity-60 animate-pulse motion-reduce:animate-none"
             style={{ "animation-delay": `${i * 150}ms` }}
           />
         )}
@@ -93,7 +93,7 @@ export function AuditListView(props: {
             active={true}
           />
         </div>
-        <DossierFolderSheet class="w-full rounded-[4px] rounded-tl-none border border-border-weaker-base bg-bg-surface px-5 py-4 shadow-[0_-1px_8px_rgba(0,0,0,0.25)]">
+        <DossierFolderSheet class="w-full rounded-sm rounded-tl-none border border-border-weaker-base bg-bg-surface px-5 py-4 shadow-[0_-1px_8px_rgba(0,0,0,0.25)]">
           <PageHeader
             variant="dossier"
             title={<>{language.t("audit.list.title")}</>}
@@ -103,7 +103,7 @@ export function AuditListView(props: {
       </DossierFolder>
 
       <div class="relative">
-        <label class="relative z-10 flex h-11 w-full items-center gap-2 rounded-[4px] border border-border-weaker-base bg-bg-base py-1 pl-3 pr-3 transition-all duration-120 ease-in-out focus-within:border-accent focus-within:bg-bg-base focus-within:shadow-[0_0_0_2px_var(--border-interactive-base)]">
+        <label class="relative z-10 flex h-11 w-full items-center gap-2 rounded-sm border border-border-weaker-base bg-bg-base py-1 pl-3 pr-3 transition-all duration-120 ease-in-out focus-within:border-accent focus-within:bg-bg-base focus-within:shadow-[0_0_0_2px_var(--border-interactive-base)]">
           <input
             value={props.search}
             onInput={(e) => props.onSearch((e.target as HTMLInputElement).value)}
@@ -165,9 +165,9 @@ export function AuditListView(props: {
                             <button
                               type="button"
                               onClick={() => props.onOpenSession(record.session)}
-                              class="group w-full flex items-center gap-4 rounded-[4px] border border-border-weaker-base bg-bg-surface p-3 transition-all duration-150 hover:border-accent hover:bg-bg-elevated text-left cursor-pointer"
+                              class="group w-full flex items-center gap-4 rounded-sm border border-border-weaker-base bg-bg-surface p-3 transition-all duration-150 hover:border-accent hover:bg-bg-elevated text-left cursor-pointer"
                             >
-                              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-border-weaker-base bg-bg-base text-text-secondary transition-colors group-hover:text-accent">
+                              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-border-weaker-base bg-bg-base text-text-secondary transition-colors group-hover:text-accent">
                                 <PixelIcon name="folder" size={28} />
                               </div>
                               <Show when={badge}>

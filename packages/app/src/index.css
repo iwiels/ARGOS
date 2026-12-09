@@ -134,8 +134,6 @@
     padding: 0 12px;
     border-bottom: 1px solid transparent;
     background: var(--bg-surface);
-    outline: none !important;
-    box-shadow: none !important;
     transition: background-color 0.15s ease, border-color 0.15s ease;
     display: flex;
     align-items: center;
@@ -149,10 +147,9 @@
     background: var(--surface-base-hover);
   }
 
-  [data-component="tool-run"] > button[data-slot="collapsible-trigger"]:focus,
   [data-component="tool-run"] > button[data-slot="collapsible-trigger"]:focus-visible {
-    outline: none !important;
-    box-shadow: none !important;
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus-ring);
   }
 
   [data-component="tool-run"]:hover {
@@ -382,148 +379,6 @@
     to { opacity: 1; }
   }
 
-  /* ── Security Dashboard ── */
-  @keyframes pulse-glow {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.6; }
-  }
-
-  @keyframes scan-line {
-    0% { transform: translateY(-100%); }
-    100% { transform: translateY(100%); }
-  }
-
-  @keyframes severity-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 var(--severity-fg-critical); }
-    50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--severity-fg-critical) 30%, transparent); }
-  }
-
-  @keyframes slide-up {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes kpi-enter {
-    from { opacity: 0; transform: scale(0.95); }
-    to { opacity: 1; transform: scale(1); }
-  }
-
-  /* ── KPI Card (Operate Cockpit Flat) ── */
-  .argos-kpi-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-weaker-base);
-    border-radius: var(--stack-border-radius, 4px);
-    padding: 1rem 1.25rem;
-    transition: border-color 120ms ease, box-shadow 120ms ease;
-  }
-
-  .argos-kpi-card:hover {
-    border-color: var(--border-strong);
-    box-shadow: var(--shadow-card);
-  }
-
-  .argos-kpi-value {
-    font-size: 1.75rem;
-    font-weight: var(--font-weight-semibold);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--text-primary);
-  }
-
-  .argos-kpi-label {
-    font-size: 0.75rem;
-    font-weight: var(--font-weight-regular);
-    color: var(--text-secondary);
-    margin-top: 0.25rem;
-  }
-
-  /* ── Health Indicator ── */
-  .argos-health-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .argos-health-dot.healthy {
-    background: var(--state-fg-success);
-    box-shadow: 0 0 6px color-mix(in srgb, var(--state-fg-success) 40%, transparent);
-  }
-
-  .argos-health-dot.warning {
-    background: var(--state-fg-warning);
-    box-shadow: 0 0 6px color-mix(in srgb, var(--state-fg-warning) 40%, transparent);
-    animation: pulse-glow 2s ease-in-out infinite;
-  }
-
-  .argos-health-dot.critical {
-    background: var(--state-fg-danger);
-    box-shadow: 0 0 6px color-mix(in srgb, var(--state-fg-danger) 40%, transparent);
-    animation: severity-pulse 1.5s ease-in-out infinite;
-  }
-
-  .argos-health-dot.offline {
-    background: var(--grey-600);
-  }
-
-  /* ── Scan Animation ── */
-  .argos-scan-overlay {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .argos-scan-overlay::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to bottom,
-      transparent 0%,
-      color-mix(in srgb, var(--state-fg-success) 8%, transparent) 50%,
-      transparent 100%
-    );
-    animation: scan-line 2s ease-in-out infinite;
-    pointer-events: none;
-  }
-
-  /* ── Card Grid ── */
-  .argos-audit-card {
-    position: relative;
-    background: var(--bg-surface);
-    border: 0.5px solid var(--border-weaker-base);
-    border-radius: var(--radius-lg);
-    padding: 1rem 1.25rem;
-    transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
-    cursor: pointer;
-    animation: slide-up 0.4s ease-out both;
-  }
-
-  .argos-audit-card:hover {
-    border-color: var(--border-strong);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card);
-  }
-
-  /* Button contrast accent */
-  .argos-btn-accent {
-    background: var(--accent);
-    color: var(--accent-fg);
-    border: 0.5px solid var(--border-weaker-base);
-    border-radius: var(--radius-lg);
-    transition: opacity 150ms ease, transform 150ms ease;
-  }
-
-  .argos-btn-accent:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
-  }
-
-  .argos-btn-accent:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-
   /* Model selector: compact, neutral overlay aligned with the shared surface system. */
   .model-selector-popover {
     [data-component="list"] {
@@ -646,7 +501,7 @@
     position: absolute;
     inset: 0;
     z-index: 15;
-    background: rgb(0 0 0 / 45%);
+    background: var(--overlay-scrim);
   }
 }
 

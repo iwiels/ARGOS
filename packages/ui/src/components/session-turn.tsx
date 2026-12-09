@@ -447,9 +447,9 @@ export function SessionTurn(
                     </span>
                     <DiffChanges changes={diffs()} />
                     <Show when={overflow() > 0}>
-                      <span data-slot="session-turn-diffs-toggle" onClick={toggleAll}>
+                      <button type="button" data-slot="session-turn-diffs-toggle" onClick={toggleAll} class="cursor-pointer text-left text-text-secondary hover:text-text-primary">
                         {showAll() ? i18n.t("ui.sessionTurn.diffs.showLess") : i18n.t("ui.sessionTurn.diffs.showAll")}
-                      </span>
+                      </button>
                     </Show>
                   </div>
                   <div data-component="session-turn-diffs-content">
@@ -520,9 +520,9 @@ export function SessionTurn(
                       </For>
                     </Accordion>
                     <Show when={!showAll() && overflow() > 0}>
-                      <div data-slot="session-turn-diffs-more" onClick={toggleAll}>
+                      <button type="button" data-slot="session-turn-diffs-more" onClick={toggleAll} class="w-full cursor-pointer text-left text-text-secondary hover:text-text-primary">
                         {i18n.t("ui.sessionTurn.diffs.more", { count: String(overflow()) })}
-                      </div>
+                      </button>
                     </Show>
                   </div>
                 </div>

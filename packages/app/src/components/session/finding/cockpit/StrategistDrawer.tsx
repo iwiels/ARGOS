@@ -44,7 +44,8 @@ export function StrategistDrawer(props: {
             type="button"
             onClick={() => props.onClose()}
             title={"Ocultar consola"}
-            class="text-text-tertiary hover:text-text-primary transition-colors text-sm px-1"
+            aria-label={"Ocultar consola"}
+            class="flex min-h-6 min-w-6 items-center justify-center text-text-tertiary hover:text-text-primary transition-colors text-sm px-1"
           >
             {"«"}
           </button>
@@ -53,7 +54,7 @@ export function StrategistDrawer(props: {
         {/* Cuerpo scrolleable */}
         <div class="flex-1 overflow-y-auto p-4 space-y-6 min-h-0">
           <section class="space-y-2">
-            <h3 class="text-10-mono font-medium uppercase tracking-wider text-text-tertiary">{"Contexto"}</h3>
+            <h2 class="text-10-mono font-medium uppercase tracking-wider text-text-tertiary">{"Contexto"}</h2>
             <p class="text-xs leading-relaxed text-text-secondary">
               {"Directorio de trabajo: "}
               <span class="font-mono text-11-mono text-text-primary">{props.targetDomain || "no indicado"}</span>
@@ -65,9 +66,9 @@ export function StrategistDrawer(props: {
 
           {/* Acciones rápidas predefinidas */}
           <section class="space-y-2">
-            <h3 class="text-10-mono font-medium uppercase tracking-wider text-text-tertiary">
+            <h2 class="text-10-mono font-medium uppercase tracking-wider text-text-tertiary">
               {"Acciones rápidas"}
-            </h3>
+            </h2>
             <div class="space-y-1.5">
               <button
                 type="button"
@@ -97,9 +98,9 @@ export function StrategistDrawer(props: {
           {/* Historial de comandos interactivos */}
           <Show when={props.chatLog.length > 0}>
             <section class="space-y-2 pt-2 border-t border-border-weaker-base">
-              <h3 class="text-10-mono font-medium uppercase tracking-wider text-text-tertiary">
+              <h2 class="text-10-mono font-medium uppercase tracking-wider text-text-tertiary">
                 {"Registro de sesión"}
-              </h3>
+              </h2>
               <div class="space-y-2">
                 <For each={props.chatLog}>
                   {(item) => (
@@ -126,10 +127,12 @@ export function StrategistDrawer(props: {
               value={inputValue()}
               onInput={(e) => setInputValue((e.target as HTMLInputElement).value)}
               placeholder={"Las acciones deben estar conectadas para ejecutarse"}
-              class="w-full bg-bg-base border border-border-weaker-base rounded-sm pl-3 pr-8 py-2 text-xs text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-border-strong transition-colors"
+              aria-label={"Comando para el asistente del expediente"}
+              class="w-full bg-bg-base border border-border-weaker-base rounded-sm pl-3 pr-8 py-2 text-xs text-text-primary placeholder:text-text-tertiary focus:border-border-strong transition-colors"
             />
             <button
               type="submit"
+              aria-label={"Enviar comando"}
               title={"Enviar comando"}
               class="absolute right-1.5 top-1/2 -translate-y-1/2 size-6 rounded-xs flex items-center justify-center text-text-tertiary hover:text-text-primary transition-colors"
             >

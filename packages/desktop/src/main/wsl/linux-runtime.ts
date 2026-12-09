@@ -30,21 +30,43 @@ export type ScannerAvailability = {
   reason: string | null
 }
 
-export function dockerRuntimeAvailability(cliPath: string | null, serverVersion: string | null): ScannerAvailability {
+function dockerInstallGuidance(hostPlatform: string) {
+  if (hostPlatform === "win32") {
+    return "On Windows, install and start Docker Desktop and enable Settings > Resources > WSL Integration for ArgosRuntime."
+  }
+  if (hostPlatform === "linux") {
+    return "On Linux, install and start Docker Engine with your distribution's package manager and make sure your user can access the daemon."
+  }
+  return "Install and start Docker Desktop or Docker Engine on this machine."
+}
+
+function dockerStartGuidance(hostPlatform: string) {
+  if (hostPlatform === "win32") {
+    return "On Windows, start Docker Desktop and enable Settings > Resources > WSL Integration for ArgosRuntime."
+  }
+  if (hostPlatform === "linux") {
+    return "On Linux, start Docker Engine in this runtime and probe again."
+  }
+  return "Start Docker on this machine and probe again."
+}
+
+export function dockerRuntimeAvailability(
+  cliPath: string | null,
+  serverVersion: string | null,
+  hostPlatform: string = process.platform,
+): ScannerAvailability {
   if (!cliPath) {
     return {
       available: false,
       path: null,
-      reason:
-        "Docker CLI is unavailable in this Linux runtime. On Windows, install and start Docker Desktop and enable Settings > Resources > WSL Integration for ArgosRuntime. On Linux, install and start Docker Engine manually. Argos will not run privileged installation commands.",
+      reason: `Docker CLI is unavailable in this Linux runtime. ${dockerInstallGuidance(hostPlatform)} Argos will not run privileged installation commands.`,
     }
   }
   if (!serverVersion) {
     return {
       available: false,
       path: cliPath,
-      reason:
-        "The Docker CLI is installed, but it cannot reach a running Docker daemon. On Windows, start Docker Desktop and enable Settings > Resources > WSL Integration for ArgosRuntime. On Linux, start Docker Engine in this runtime and probe again.",
+      reason: `The Docker CLI is installed, but it cannot reach a running Docker daemon. ${dockerStartGuidance(hostPlatform)}`,
     }
   }
   return { available: true, path: cliPath, reason: null }
@@ -54,9 +76,10 @@ export function webAuditRuntimeAvailability(
   dockerAvailable: boolean,
   workerImageAvailable = false,
   webBinaryAvailable = false,
+  hostPlatform: string = process.platform,
 ): ScannerAvailability {
   const reason = !dockerAvailable
-    ? "Docker Engine is unavailable, so isolated web audits cannot run. On Windows with WSL, install and start Docker Desktop and enable Settings > Resources > WSL Integration for ArgosRuntime. On Linux, install and start Docker Engine. Argos will not fall back to host scanners."
+    ? `Docker Engine is unavailable, so isolated web audits cannot run. ${dockerInstallGuidance(hostPlatform)} Argos will not fall back to host scanners.`
     : !workerImageAvailable
       ? "The pinned Argos worker image is not verified in this Docker Engine; web audits remain disabled. Rebuild the worker runtime or reinstall a package that includes it."
       : !webBinaryAvailable
@@ -75,6 +98,7 @@ export function linuxRuntimeToolAvailability(
   workerImageAvailable = false,
   webBinaryAvailable = false,
   browserWorkerAvailable = false,
+  hostPlatform: string = process.platform,
 ): Record<string, ScannerAvailability> {
   const tools: Record<string, ScannerAvailability> = { ...cachedScanners, docker }
   const workerReady = docker.available && workerImageAvailable
@@ -97,7 +121,7 @@ export function linuxRuntimeToolAvailability(
         reason:
           "The version-pinned Argos worker image is not installed and verified. Rebuild the worker runtime or reinstall a package that includes it.",
       }
-  tools["argos-web"] = webAuditRuntimeAvailability(docker.available, workerReady, webBinaryAvailable)
+  tools["argos-web"] = webAuditRuntimeAvailability(docker.available, workerReady, webBinaryAvailable, hostPlatform)
   tools["chrome-devtools"] = {
     available: false,
     path: null,
@@ -305,6 +329,7 @@ export function createLinuxFirstMcpConfig(runtimeDirectory: string, includeWeb =
             enabled: true,
             env: {
               ARGOS_REQUIRE_CONTAINER_AUDIT: "1",
+              ARGOS_MCP_TIMEOUT_MS: "300000",
               ...(includeBrowser ? { ARGOS_BROWSER_WORKER_AVAILABLE: "1" } : {}),
             },
           },
@@ -337,6 +362,17 @@ export function scannerToolAvailability(
       }
       const path = cached[name] ?? null
       if (path) return [name, { available: true, path, reason: null }]
+      if (name === "sqlmap") {
+        return [
+          name,
+          {
+            available: false,
+            path: null,
+            reason:
+              "Not cached; only used by web.sqli confirm/impact, which is unavailable in the Linux-first profile. Detect mode does not need it.",
+          },
+        ]
+      }
       return [
         name,
         {
@@ -370,9 +406,10 @@ export function buildWslProvisioningScript(
         `worker_image_id=${shellQuote(manifest.worker.imageId)}`,
         `worker_archive=${shellQuote(manifest.worker.archive)}`,
         `ensure_worker_image() {`,
-        `  local runtime_dir="$1" actual`,
+        `  local runtime_dir="$1" actual docker_ready="" docker_try`,
         `  command -v docker >/dev/null 2>&1 || return 0`,
-        `  docker info >/dev/null 2>&1 || return 0`,
+        `  for docker_try in 1 2 3 4 5 6 7 8 9 10 11 12; do if docker info >/dev/null 2>&1; then docker_ready=1; break; fi; sleep 5; done`,
+        `  if [ -z "$docker_ready" ]; then printf '%s\\n' "Docker daemon not reachable yet; Argos worker image not loaded (web audits stay disabled until Docker is available and Argos restarts)" >&2; return 0; fi`,
         `  actual="$(docker image inspect --format '{{.Id}}' "$worker_image_id" 2>/dev/null || true)"`,
         `  [ "$actual" = "$worker_image_id" ] && return 0`,
         `  docker load --input "$runtime_dir/$worker_archive"`,

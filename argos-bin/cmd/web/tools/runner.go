@@ -2,6 +2,7 @@ package tools
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -167,6 +168,22 @@ func baseResult(tool, target string, r *runResult) map[string]interface{} {
 		res["stderr_tail"] = st
 	}
 	return res
+}
+
+func markInconclusive(res map[string]interface{}, r *runResult, summary string) string {
+	if r == nil {
+		return summary
+	}
+	if r.TimedOut {
+		res["timed_out"] = true
+		res["inconclusive"] = true
+		return fmt.Sprintf("INCONCLUSIVE (timeout tras %s; cobertura parcial): %s", r.Duration.Round(time.Second), summary)
+	}
+	if r.ExitCode != 0 {
+		res["inconclusive"] = true
+		return fmt.Sprintf("INCONCLUSIVE (error de ejecución): %s", summary)
+	}
+	return summary
 }
 
 func markRunIncomplete(r *runResult, reason string) {

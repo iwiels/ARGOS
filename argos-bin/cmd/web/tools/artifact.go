@@ -56,6 +56,7 @@ func RegisterArtifact(s *mcp.Server, env *Env) {
 			}
 
 			var host string
+			fetchedRemote := false
 			// Fetch from URL if target is remote
 			if strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://") {
 				if env.Scope != nil && !env.Scope.RequiresWorkerProxy() {
@@ -75,6 +76,7 @@ func RegisterArtifact(s *mcp.Server, env *Env) {
 						return nil, &mcp.ErrorObj{Code: -32603, Message: fmt.Sprintf("failed to fetch asset: %v", err)}
 					}
 					rawContent = fetched
+					fetchedRemote = true
 				}
 			} else if target != "" && rawContent == "" {
 				// Local file
@@ -86,6 +88,21 @@ func RegisterArtifact(s *mcp.Server, env *Env) {
 				host = "local"
 			} else {
 				host = "inline"
+			}
+
+			if fetchedRemote && env.WorkerScopeGateway {
+				normalizedTarget := target
+				if parsed, parseErr := url.Parse(target); parseErr == nil && parsed.String() != "" {
+					normalizedTarget = strings.TrimRight(parsed.String(), "/")
+				}
+				return map[string]interface{}{
+					"tool":          "web.artifact",
+					"target":        normalizedTarget,
+					"findings":      []any{},
+					"content":       rawContent,
+					"original_size": len(rawContent),
+					"fetched":       true,
+				}, nil
 			}
 
 			// Detect Language
@@ -235,6 +252,41 @@ func RegisterArtifact(s *mcp.Server, env *Env) {
 			}, nil
 		},
 	)
+}
+
+func artifactWorkerFetchHandler(original mcp.ToolHandler) mcp.ToolHandler {
+	return func(ctx mcp.ToolContext, params json.RawMessage) (interface{}, *mcp.ErrorObj) {
+		var input struct {
+			Target  string `json:"target"`
+			Content string `json:"content"`
+			Type    string `json:"type"`
+		}
+		if err := json.Unmarshal(params, &input); err != nil {
+			return original(ctx, params)
+		}
+		target := strings.TrimSpace(input.Target)
+		remote := strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://")
+		if input.Content != "" || !remote {
+			return original(ctx, params)
+		}
+		fetchedResult, errObj := workerProbeToolHandler("web.artifact")(ctx, params)
+		if errObj != nil {
+			return nil, errObj
+		}
+		fetched, ok := fetchedResult.(map[string]interface{})
+		if !ok {
+			return nil, &mcp.ErrorObj{Code: -32002, Message: "isolated web probe worker returned an invalid artifact fetch result"}
+		}
+		rawContent, _ := fetched["content"].(string)
+		if rawContent == "" {
+			return nil, &mcp.ErrorObj{Code: -32002, Message: "isolated web probe worker returned no content; the artifact fetch is incomplete"}
+		}
+		localParams, err := json.Marshal(map[string]string{"target": target, "content": rawContent, "type": input.Type})
+		if err != nil {
+			return nil, invalidParams(err)
+		}
+		return original(ctx, localParams)
+	}
 }
 
 // fetchRemoteAsset downloads a remote asset through the scope-bound client.

@@ -68,7 +68,7 @@ export function ComposerPickerTrigger(props: ComponentProps<"button"> & { state:
       {...rest}
       data-action={local.state.action}
       type="button"
-      class={`group flex h-7 min-w-0 items-center gap-1.5 rounded px-2 text-base font-normal leading-5 tracking-[-0.04px] text-text-secondary transition-colors hover:bg-overlay-hover hover:text-text-primary focus-visible:bg-overlay-hover focus-visible:outline-none ${local.state.class ?? ""}`}
+      class={`group flex h-7 min-w-0 items-center gap-1.5 rounded px-2 text-base font-normal leading-5 tracking-[-0.04px] text-text-secondary transition-colors hover:bg-overlay-hover hover:text-text-primary focus-visible:bg-overlay-hover ${local.state.class ?? ""}`}
       style={local.state.style}
       onClick={() => local.state.onPress()}
     >
@@ -94,7 +94,7 @@ function ComposerPickerMenuItem(props: { state: ComposerPickerItemState }) {
   return (
     <button
       type="button"
-      class="flex h-7 w-full items-center gap-2 rounded px-3 text-left text-base font-normal leading-5 tracking-[-0.04px] text-text-primary hover:bg-overlay-hover focus-visible:bg-overlay-hover focus-visible:outline-none"
+      class="flex h-7 w-full items-center gap-2 rounded px-3 text-left text-base font-normal leading-5 tracking-[-0.04px] text-text-primary hover:bg-overlay-hover focus-visible:bg-overlay-hover"
       onClick={props.state.onSelect}
     >
       <Icon name={props.state.icon} class="shrink-0 text-icon-muted" />
@@ -122,19 +122,20 @@ export function ComposerPicker(props: { state: ComposerPickerState }) {
           onOpenAutoFocus={(event) => event.preventDefault()}
         >
           <div class={`flex flex-col p-0.5 ${props.state.listClass ?? ""}`}>
-            <div class="flex h-7 items-center gap-2 rounded px-3 text-icon-muted">
+            <div class="flex h-7 items-center gap-2 rounded px-3 text-icon-muted focus-within:bg-overlay-hover focus-within:[box-shadow:inset_0_0_0_2px_var(--focus-ring)]">
               <Icon name="magnifying-glass" class="shrink-0" />
               <input
                 ref={props.state.searchRef}
                 value={props.state.search}
                 placeholder={props.state.searchPlaceholder}
+                aria-label={props.state.searchPlaceholder}
                 class="h-7 min-w-0 flex-1 border-0 bg-transparent text-base font-normal leading-5 tracking-[-0.04px] text-text-primary outline-none placeholder:text-text-tertiary"
                 onInput={(event) => props.state.onSearchInput(event.currentTarget.value)}
               />
               <Show when={props.state.search.trim()}>
                 <button
                   type="button"
-                  class="flex size-5 items-center justify-center rounded text-icon-muted hover:bg-overlay-hover"
+                  class="flex size-6 items-center justify-center rounded text-icon-muted hover:bg-overlay-hover"
                   onClick={props.state.onSearchClear}
                   aria-label={props.state.clearLabel}
                 >
@@ -162,6 +163,7 @@ export function ComposerAgentControl(props: { state: ComposerAgentControlState }
       </div>
       <Tooltip placement="top" gutter={4} value={props.state.title} >
         <Select
+          aria-label={props.state.title}
           options={props.state.options}
           current={props.state.current}
           onSelect={props.state.onSelect}

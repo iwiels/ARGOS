@@ -20,6 +20,7 @@ import {
   probeWslDistro,
   probeWslRuntime,
   provisionWslArgosPackage,
+  runWslSh,
   shellEscape,
   wslArgs,
   type WslCommandLine,
@@ -67,7 +68,11 @@ export async function spawnWslSidecar(
     throw new Error(`Argos requires ${distro} to run as WSL 2. Set it with: wsl --set-version "${distro}" 2`)
   }
 
-  const probe = await probeWslDistro(distro, { wslVersion: distroInfo.version, packageVersion: appVersion })
+  const probe = await probeWslDistro(distro, {
+    wslVersion: distroInfo.version,
+    packageVersion: appVersion,
+    timeoutMs: 60_000,
+  })
   if (!probe.canExecute) throw new Error(probe.error ?? `Cannot execute commands in ${distro}`)
   if (!probe.architecture) {
     throw new Error(probe.error ?? `Argos has no Linux runtime for the architecture in ${distro}`)
@@ -246,6 +251,17 @@ export async function probePrimaryWslRuntimeTools() {
     app.getVersion(),
     architecture,
   )
+  if (manifest.worker) {
+    const workerArchive = `$HOME/.local/share/argos/runtime/${app.getVersion()}/${manifest.worker.archive}`
+    const script = [
+      `if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then`,
+      `  actual="$(docker image inspect --format '{{.Id}}' ${shellEscape(manifest.worker.imageId)} 2>/dev/null || true)"`,
+      `  archive="${workerArchive}"`,
+      `  if [ "$actual" != ${shellEscape(manifest.worker.imageId)} ] && [ -f "$archive" ]; then docker load --input "$archive" >/dev/null 2>&1 || true; fi`,
+      `fi`,
+    ].join("\n")
+    await runWslSh(script, ARGOS_WSL_DISTRO_NAME, { timeoutMs: 60_000 }).catch(() => undefined)
+  }
   const probe = await probeWslDistro(ARGOS_WSL_DISTRO_NAME, {
     packageVersion: app.getVersion(),
     workerImageId: manifest.worker?.imageId,

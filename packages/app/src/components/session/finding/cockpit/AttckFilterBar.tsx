@@ -20,6 +20,7 @@ export function AttckFilterBar(props: {
             return (
               <button
                 type="button"
+                aria-pressed={isActive()}
                 onClick={() => props.onSelectTechnique(t.id)}
                 class={`shrink-0 px-2 py-1 rounded-sm font-mono text-11-mono border transition-colors ${
                   isActive()
@@ -45,7 +46,8 @@ export function AttckFilterBar(props: {
           value={props.search}
           onInput={(e) => props.onSearchChange((e.target as HTMLInputElement).value)}
           placeholder={"Buscar CWE, IoC, dominio…"}
-          class="w-full bg-bg-surface border border-border-weaker-base rounded-sm px-2.5 py-1.5 text-xs font-mono text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-border-strong transition-colors pr-7"
+          aria-label={"Buscar por CWE, IoC o dominio"}
+          class="w-full bg-bg-surface border border-border-weaker-base rounded-sm px-2.5 py-1.5 text-xs font-mono text-text-primary placeholder:text-text-tertiary focus:border-border-strong transition-colors pr-7"
         />
         <Show when={props.search.trim().length > 0}>
           <IconButton

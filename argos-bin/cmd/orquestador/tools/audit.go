@@ -60,7 +60,7 @@ func shortTarget(target string) string {
 	if len(clean) > 24 {
 		clean = clean[:24]
 	}
-	return clean
+	return strings.TrimRight(clean, ".-")
 }
 
 func extractHost(target string) string {

@@ -45,7 +45,7 @@ func TestValidateRequestRejectsUnsupportedOrUnboundCalls(t *testing.T) {
 		mutate func(*Request)
 	}{
 		{name: "unsupported raw socket tool", mutate: func(r *Request) { r.Tool = "web.smuggle" }},
-		{name: "unsupported out of band tool", mutate: func(r *Request) { r.Tool = "web.ssrf" }},
+		{name: "unsupported out of band tool", mutate: func(r *Request) { r.Tool = "web.oob" }},
 		{name: "unsupported binary tool", mutate: func(r *Request) { r.Tool = "web.sqli" }},
 		{name: "missing session", mutate: func(r *Request) { r.SessionID = "" }},
 		{name: "missing run", mutate: func(r *Request) { r.RunID = "" }},

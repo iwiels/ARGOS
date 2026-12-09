@@ -31,14 +31,14 @@ function IntegrityCard(props: {
   const tone = () => (pending() ? "neutral" : valid() ? "ok" : "bad")
   return (
     <div
-      class={`flex flex-col gap-3 rounded-[4px] border bg-bg-surface p-4 shadow-xs ${
+      class={`flex flex-col gap-3 rounded-sm border bg-bg-surface p-4 shadow-xs ${
         tone() === "bad" ? "border-severity-border-critical" : "border-border-weaker-base"
       }`}
     >
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <div
-            class={`flex size-10 items-center justify-center rounded-[4px] border border-border-weaker-base ${
+            class={`flex size-10 items-center justify-center rounded-sm border border-border-weaker-base ${
               tone() === "bad"
                 ? "bg-severity-bg-critical text-severity-fg-critical"
                 : tone() === "ok"
@@ -57,13 +57,13 @@ function IntegrityCard(props: {
           label={language.t("governance.integrity.verify")}
           onClick={props.onVerify}
           disabled={props.verifying}
-          class="inline-flex shrink-0 items-center gap-1.5 rounded-[4px] border border-border-weaker-base bg-bg-elevated px-2.5 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-bg-elevated disabled:opacity-60 cursor-pointer"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-border-weaker-base bg-bg-elevated px-2.5 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-bg-elevated disabled:opacity-60 cursor-pointer"
           iconClass={props.verifying ? "animate-spin" : ""}
         />
       </div>
       <div class="flex items-center gap-2">
         <span
-          class={`inline-flex items-center gap-1.5 rounded-[3px] border px-2 py-0.5 text-xs font-semibold ${
+          class={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs font-semibold ${
             tone() === "bad"
               ? "border-severity-border-critical bg-severity-bg-critical text-severity-fg-critical"
               : tone() === "ok"
@@ -111,10 +111,10 @@ function AgentCard(props: { agent: AgentSummary }) {
   const maxTool = () => Math.max(...props.agent.topTools.map((tool) => tool.count), 1)
 
   return (
-    <div class="flex flex-col gap-3 rounded-[4px] border border-border-weaker-base bg-bg-surface p-4 shadow-xs">
+    <div class="flex flex-col gap-3 rounded-sm border border-border-weaker-base bg-bg-surface p-4 shadow-xs">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="flex size-9 items-center justify-center rounded-[4px] bg-bg-elevated" style={{ color: color() }}>
+          <div class="flex size-9 items-center justify-center rounded-sm bg-bg-elevated" style={{ color: color() }}>
             <Icon name="terminal" size="small" />
           </div>
           <div>
@@ -124,20 +124,20 @@ function AgentCard(props: { agent: AgentSummary }) {
             </Show>
           </div>
         </div>
-        <span class="rounded-[3px] border border-border-weaker-base bg-bg-elevated px-2 py-0.5 font-mono text-[11px] tabular-nums text-text-secondary">
+        <span class="rounded-sm border border-border-weaker-base bg-bg-elevated px-2 py-0.5 font-mono text-[11px] tabular-nums text-text-secondary">
           {language.t("governance.agent.actions", { count: props.agent.total })}
         </span>
       </div>
 
       <div class="grid grid-cols-2 gap-2">
-        <div class="flex flex-col gap-0.5 rounded-[4px] border border-border-weaker-base bg-bg-elevated px-2.5 py-2">
+        <div class="flex flex-col gap-0.5 rounded-sm border border-border-weaker-base bg-bg-elevated px-2.5 py-2">
           <span class="text-[10px] font-medium uppercase tracking-wide text-text-tertiary">{language.t("governance.agent.successRate")}</span>
           <span class="text-base font-semibold tabular-nums text-text-primary">{successRate()}%</span>
           <span class="font-mono text-[10px] text-text-tertiary">
             {language.t("governance.agent.okErr", { ok: props.agent.completed, err: props.agent.errors })}
           </span>
         </div>
-        <div class="flex flex-col gap-0.5 rounded-[4px] border border-border-weaker-base bg-bg-elevated px-2.5 py-2">
+        <div class="flex flex-col gap-0.5 rounded-sm border border-border-weaker-base bg-bg-elevated px-2.5 py-2">
           <span class="text-[10px] font-medium uppercase tracking-wide text-text-tertiary">{language.t("governance.agent.topTool")}</span>
           <span class="truncate font-mono text-[13px] font-medium text-text-primary">{topTool()?.tool ?? "—"}</span>
           <span class="font-mono text-[10px] text-text-tertiary">
@@ -171,8 +171,8 @@ function AuditRow(props: { entry: AuditEntry }) {
   const label = () => (labelKey() ? language.t(labelKey()!) : props.entry.event_type)
   const color = () => eventColor(props.entry.event_type)
   return (
-    <div class="flex items-start gap-2.5 rounded-[4px] border border-border-weaker-base bg-bg-surface px-3 py-2 shadow-xs">
-      <div class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-[4px] bg-bg-elevated text-text-secondary">
+    <div class="flex items-start gap-2.5 rounded-sm border border-border-weaker-base bg-bg-surface px-3 py-2 shadow-xs">
+      <div class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-sm bg-bg-elevated text-text-secondary">
         <Icon
           name={props.entry.event_type === "tool.executed" ? "code-lines" : props.entry.event_type === "tool.error" ? "ban" : "terminal"}
           size="small"
@@ -294,11 +294,20 @@ export default function GovernancePage() {
               />
             }
           >
-            <EmptyState
-              icon={<PixelIcon name="shield-check" size={40} class="text-text-tertiary" />}
-              title={language.t("governance.empty.title")}
-              description={language.t("governance.empty.body")}
-            />
+            <Show
+              when={summary.state !== "pending"}
+              fallback={
+                <div role="status" aria-busy="true" class="flex flex-1 items-center justify-center p-8">
+                  <span class="text-sm text-text-secondary">{language.t("common.loading")}</span>
+                </div>
+              }
+            >
+              <EmptyState
+                icon={<PixelIcon name="shield-check" size={40} class="text-text-tertiary" />}
+                title={language.t("governance.empty.title")}
+                description={language.t("governance.empty.body")}
+              />
+            </Show>
           </Show>
         }
       >

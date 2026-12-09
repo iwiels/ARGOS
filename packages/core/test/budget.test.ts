@@ -268,6 +268,32 @@ describe("EngagementBudget", () => {
     }),
   )
 
+  it.effect("formats engagement durations and wall-clock messages for humans", () =>
+    Effect.sync(() => {
+      expect(EngagementBudget.formatEngagementDuration(41 * 86_400_000 + 6 * 3_600_000)).toBe("41d 6h")
+      expect(EngagementBudget.formatEngagementDuration(4 * 3_600_000 + 12 * 60_000)).toBe("4h 12m")
+      expect(EngagementBudget.formatEngagementDuration(90_000)).toBe("1m 30s")
+      expect(EngagementBudget.formatEngagementDuration(0)).toBe("0s")
+      const message = EngagementBudget.budgetExceededMessage("wall-clock", 41 * 86_400_000, 14_400_000)
+      expect(message).toContain("41d 0h")
+      expect(message).toContain("4h 0m")
+      expect(message).toContain("new audit run")
+      expect(EngagementBudget.budgetExceededMessage("tokens", 2_000_001, 2_000_000)).toBe(
+        "BUDGET EXCEEDED (tokens): 2000001/2000000",
+      )
+    }),
+  )
+
+  it.effect("recognizes audit run start tools across naming conventions", () =>
+    Effect.sync(() => {
+      expect(EngagementBudget.isAuditRunStartTool("audit.run.start")).toBe(true)
+      expect(EngagementBudget.isAuditRunStartTool("argos_audit_run_start")).toBe(true)
+      expect(EngagementBudget.isAuditRunStartTool("argos-web_audit-run-start")).toBe(true)
+      expect(EngagementBudget.isAuditRunStartTool("argos_web_scan")).toBe(false)
+      expect(EngagementBudget.isAuditRunStartTool("audit_run_status")).toBe(false)
+    }),
+  )
+
   it.effect("never overshoots the tool call limit under concurrency", () =>
     Effect.gen(function* () {
       const service = yield* EngagementBudget.Service

@@ -40,6 +40,7 @@ import {
 import { createWslServersController } from "./wsl/servers"
 import { registerWslIpcHandlers } from "./wsl/ipc"
 import { probePrimaryWslRuntimeTools, spawnPrimaryWslSidecar, spawnWslSidecar } from "./wsl/sidecar"
+import { installDockerDesktop, startDockerDesktop } from "./wsl/docker-desktop"
 
 const APP_NAMES: Record<string, string> = {
   dev: "Argos Dev",
@@ -58,6 +59,11 @@ const jsCallStackFeature = "DocumentPolicyIncludeJSCallStacksInCrashReports"
 let logger: ReturnType<typeof initLogging>
 let mainWindow: BrowserWindow | null = null
 let server: SidecarListener | null = null
+let serverReadyData: ServerReadyData | null = null
+let primaryIntentionalStop = false
+let primaryRespawnTimer: ReturnType<typeof setTimeout> | null = null
+let primaryRespawnAttempts = 0
+let primarySpawnedAt = 0
 
 const pendingDeepLinks: string[] = []
 
@@ -81,6 +87,11 @@ function emitDeepLinks(urls: string[]) {
 }
 
 async function killSidecar() {
+  primaryIntentionalStop = true
+  if (primaryRespawnTimer) {
+    clearTimeout(primaryRespawnTimer)
+    primaryRespawnTimer = null
+  }
   if (!server) return
   const current = server
   server = null
@@ -164,13 +175,6 @@ const main = Effect.gen(function* () {
   }
   const relaunch = () => {
     void stopSidecars().finally(() => {
-      if (!app.isPackaged) {
-        const win = BrowserWindow.getAllWindows()[0]
-        if (win) {
-          win.reload()
-          return
-        }
-      }
       app.relaunch()
       app.exit(0)
     })
@@ -243,6 +247,66 @@ const main = Effect.gen(function* () {
   }
 
   const serverReady = Deferred.makeUnsafe<ServerReadyData, unknown>()
+  let serverReadyPublished = false
+  const publishServerReady = (data: ServerReadyData) => {
+    serverReadyData = data
+    if (serverReadyPublished) return
+    serverReadyPublished = true
+    void Effect.runPromise(Deferred.succeed(serverReady, data)).catch(() => undefined)
+  }
+
+  const schedulePrimaryRespawn = () => {
+    if (primaryIntentionalStop || primaryRespawnTimer) return
+    if (primarySpawnedAt && Date.now() - primarySpawnedAt > 60_000) primaryRespawnAttempts = 0
+    primaryRespawnAttempts += 1
+    if (primaryRespawnAttempts > 10) {
+      logger.error("primary WSL sidecar respawn giving up after repeated exits")
+      return
+    }
+    const delay = Math.min(1_000 * 2 ** (primaryRespawnAttempts - 1), 15_000)
+    logger.warn("primary WSL sidecar exited unexpectedly; respawn scheduled", {
+      attempt: primaryRespawnAttempts,
+      delay,
+    })
+    primaryRespawnTimer = setTimeout(() => {
+      primaryRespawnTimer = null
+      primaryIntentionalStop = false
+      void spawnPrimaryWithSupervision(true).catch((error) => {
+        logger.error("primary WSL sidecar respawn failed", error instanceof Error ? error.message : String(error))
+        schedulePrimaryRespawn()
+      })
+    }, delay)
+    primaryRespawnTimer.unref?.()
+  }
+
+  async function spawnPrimaryWithSupervision(respawn: boolean) {
+    const sidecar = await spawnPrimaryWslSidecar({
+      onLine: (line) =>
+        writeLog("server", line.stream, { message: line.text }, line.stream === "stderr" ? "warn" : "info"),
+    })
+    primarySpawnedAt = Date.now()
+    server = sidecar.listener
+    publishServerReady({
+      url: sidecar.url,
+      username: sidecar.username,
+      password: sidecar.password,
+      runtime: "wsl2",
+      distro: sidecar.distro,
+      architecture: sidecar.architecture,
+      packageVersion: sidecar.packageVersion,
+      wslVersion: sidecar.wslVersion,
+      tools: sidecar.tools,
+    })
+    sidecar.listener.onExit((code, signal) => {
+      if (server === sidecar.listener) server = null
+      logger.warn("primary WSL sidecar exited", { code, signal })
+      schedulePrimaryRespawn()
+    })
+    if (respawn && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.reload()
+    }
+    return sidecar
+  }
 
   yield* Effect.promise(() => app.whenReady())
 
@@ -257,12 +321,24 @@ const main = Effect.gen(function* () {
       function* () {
         logger.log("awaiting server ready")
         const res = yield* Deferred.await(serverReady)
-        logger.log("server ready", { url: res.url })
-        return res
+        const current = serverReadyData ?? res
+        logger.log("server ready", { url: current.url })
+        return current
       },
       (e) => Effect.runPromise(e),
     ),
-    refreshRuntimeTools: () => probePrimaryWslRuntimeTools(),
+    refreshRuntimeTools: async () => {
+      if (process.platform === "win32") {
+        const docker = await startDockerDesktop().catch(() => null)
+        if (docker?.started) logger.log("started Docker Desktop")
+        return probePrimaryWslRuntimeTools()
+      }
+      if (process.platform === "linux") return linuxFirstRuntimePreflight()
+      if (process.platform === "darwin") return nativeRuntimePreflight()
+      return null
+    },
+    startDockerDesktop: () => startDockerDesktop(),
+    installDockerDesktop: () => installDockerDesktop(),
     consumeInitialDeepLinks: () => pendingDeepLinks.splice(0),
     getDefaultServerUrl: () => getDefaultServerUrl(),
     setDefaultServerUrl: (url) => setDefaultServerUrl(url),
@@ -295,24 +371,7 @@ const main = Effect.gen(function* () {
 
     if (process.platform === "win32") {
       logger.log("spawning primary WSL2 server")
-      const sidecar = yield* Effect.promise(() =>
-        spawnPrimaryWslSidecar({
-          onLine: (line) =>
-            writeLog("server", line.stream, { message: line.text }, line.stream === "stderr" ? "warn" : "info"),
-        }),
-      )
-      server = sidecar.listener
-      yield* Deferred.succeed(serverReady, {
-        url: sidecar.url,
-        username: sidecar.username,
-        password: sidecar.password,
-        runtime: "wsl2",
-        distro: sidecar.distro,
-        architecture: sidecar.architecture,
-        packageVersion: sidecar.packageVersion,
-        wslVersion: sidecar.wslVersion,
-        tools: sidecar.tools,
-      })
+      yield* Effect.promise(() => spawnPrimaryWithSupervision(false))
       if (WSL_MULTI_SERVER_MANAGEMENT_ENABLED) {
         void wslServers.initialize().catch((error) => logger.error("wsl server initialization failed", error))
       }

@@ -639,7 +639,7 @@ export default function ReportsPage() {
               value={exportFormat()}
               onChange={(event) => setExportFormat(event.currentTarget.value as ExportFormat)}
               aria-label={language.t("reports.exportFormat.label")}
-              class="bg-bg-base border border-border-weaker-base rounded-sm px-2.5 py-1.5 text-xs text-text-primary focus:outline-none focus:border-border-strong transition-colors"
+              class="bg-bg-base border border-border-weaker-base rounded-sm px-2.5 py-1.5 text-xs text-text-primary focus:border-border-strong transition-colors"
             >
               <For each={EXPORT_FORMATS}>
                 {(format) => <option value={format}>{language.t(`reports.exportFormat.${format}`)}</option>}
@@ -723,6 +723,7 @@ export default function ReportsPage() {
             <div class="mt-3 flex items-center gap-3 flex-wrap">
               <input
                 ref={logoInput}
+                aria-label={language.t("reports.meta.logoUpload")}
                 type="file"
                 accept="image/*"
                 class="hidden"
@@ -775,9 +776,9 @@ export default function ReportsPage() {
                 <span class="font-mono text-xs tabular-nums text-text-secondary">{report().generatedAt}</span>
               </div>
 
-              <h1 class="font-display mt-2 text-3xl font-bold uppercase leading-[0.9] tracking-tight text-text-primary">
+              <h2 class="font-display mt-2 text-3xl font-bold uppercase leading-[0.9] tracking-tight text-text-primary">
                 {report().title}
-              </h1>
+              </h2>
               <p class="font-serif text-sm text-text-secondary">
                 {language.t("reports.client")}: <strong>{report().clientName}</strong> · {language.t("reports.scope")}:{" "}
                 <strong>{report().scope}</strong>
@@ -870,7 +871,7 @@ export default function ReportsPage() {
             {/* Plan de Remediación Priorizado (Roadmap) */}
             <div class="report-section-break flex flex-col gap-3">
               <div class="flex items-center gap-3">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-border-weaker-base bg-bg-base text-accent">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-border-weaker-base bg-bg-base text-accent">
                   <PixelIcon name="checklist" size={24} />
                 </div>
                 <h2 class="font-display text-lg font-bold uppercase tracking-tight text-text-primary">
@@ -930,7 +931,7 @@ export default function ReportsPage() {
             {/* Detalle Técnico Extenso de Hallazgos */}
             <div class="report-section-break flex flex-col gap-4">
               <div class="flex items-center gap-3">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-border-weaker-base bg-bg-base text-accent">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-border-weaker-base bg-bg-base text-accent">
                   <PixelIcon name="search" size={24} />
                 </div>
                 <h2 class="font-display text-lg font-bold uppercase tracking-tight text-text-primary">

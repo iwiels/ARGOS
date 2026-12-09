@@ -214,6 +214,10 @@ func RegisterAll(s *mcp.Server, env *Env) {
 		if handler == nil {
 			continue
 		}
+		if env != nil && env.RequireWorkerProxy && def.Name == "web.artifact" {
+			s.SetToolHandler(def.Name, artifactWorkerFetchHandler(handler))
+			continue
+		}
 		if env != nil && env.RequireWorkerProxy && workerprobe.SupportsTool(def.Name) {
 			s.SetToolHandler(def.Name, workerProbeToolHandler(def.Name))
 			continue
@@ -226,12 +230,14 @@ func RegisterAll(s *mcp.Server, env *Env) {
 			})
 			continue
 		}
+		if env != nil && env.RequireWorkerProxy && def.Name == "web.sqli" {
+			s.SetToolHandler(def.Name, sqliWorkerModeGuard(handler))
+			continue
+		}
 		s.SetToolHandler(def.Name, handler)
 	}
 }
 
 var linuxFirstUnavailableTools = map[string]string{
 	"web.smuggle": "web.smuggle is unavailable: the isolated worker scope gateway does not support scoped raw TCP/TLS sockets; no probe was run",
-	"web.sqli":    "web.sqli is unavailable: the Linux-first worker does not yet compose Nuclei/sqlmap with its native HTTP probes; no scan was run",
-	"web.ssrf":    "web.ssrf is unavailable: blind SSRF confirmation requires an OOB callback service reachable by the assessed target, which this worker profile does not provide; no probe was run",
 }

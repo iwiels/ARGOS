@@ -74,7 +74,7 @@ export const SidebarContent = (props: {
       inert={!props.opened()}
       class="flex flex-col overflow-hidden bg-bg-surface relative z-20 no-drag transition-[width,margin,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
       classList={{
-        "w-[var(--w-sidebar)] m-2 mr-0 rounded-[4px] border border-border-weaker-base/80 shadow-xs opacity-100": props.opened(),
+        "w-[var(--w-sidebar)] m-2 mr-0 rounded-sm border border-border-weaker-base/80 shadow-xs opacity-100": props.opened(),
         "w-0 m-0 border-0 opacity-0 pointer-events-none": !props.opened(),
       }}
     >
@@ -268,7 +268,7 @@ export const SidebarContent = (props: {
                                               cancelRename()
                                             }
                                           }}
-                                          class="min-w-0 flex-1 rounded-sm border border-accent bg-bg-surface px-1.5 py-0.5 text-12-regular text-text-primary outline-none"
+                                          class="min-w-0 flex-1 rounded-sm border border-accent bg-bg-surface px-1.5 py-0.5 text-12-regular text-text-primary"
                                           aria-label={language.t("sidebar.session.rename")}
                                         />
                                       }
@@ -280,9 +280,11 @@ export const SidebarContent = (props: {
                                             ? props.onNavigateToSession(project.worktree, session.id)
                                             : props.navigateToProject(project.worktree)
                                         }
+                                        aria-current={isSessionActive() ? "page" : undefined}
                                         class="flex min-w-0 flex-1 items-center gap-2 py-1 text-left cursor-pointer"
                                       >
                                         <span
+                                          aria-hidden="true"
                                           class={`size-1.5 shrink-0 ${
                                             pinned()
                                               ? "bg-accent"
@@ -291,6 +293,9 @@ export const SidebarContent = (props: {
                                                 : "rounded-full bg-text-tertiary group-hover/session-row:bg-text-secondary"
                                           }`}
                                         />
+                                        <Show when={pinned()}>
+                                          <span class="sr-only">{language.t("sidebar.session.pinned")}</span>
+                                        </Show>
                                         <span class="truncate text-12-regular leading-tight">{title()}</span>
                                       </button>
                                     </Show>

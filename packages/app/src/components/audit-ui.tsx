@@ -65,7 +65,7 @@ export function EmptyState(
   return (
     <div class={`flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center ${props.class ?? ""}`}>
       <div
-        class={`mb-1 flex h-20 w-20 items-center justify-center rounded-[4px] border ${
+        class={`mb-1 flex h-20 w-20 items-center justify-center rounded-sm border ${
           danger()
             ? "border-severity-border-critical bg-severity-bg-critical text-severity-fg-critical"
             : "border-border-weaker-base bg-bg-surface text-text-tertiary shadow-[1px_0_8px_rgba(0,0,0,0.25)]"
@@ -88,11 +88,11 @@ export function KpiCard(props: {
   trend?: JSX.Element
 }) {
   return (
-    <div class="flex flex-col gap-2 rounded-[4px] border border-border-weaker-base bg-bg-surface px-4 py-3.5 transition-colors hover:border-border-strong">
+    <div class="flex flex-col gap-2 rounded-sm border border-border-weaker-base bg-bg-surface px-4 py-3.5 transition-colors hover:border-border-strong">
       <div class="flex items-start justify-between">
         <span class="text-xs font-medium uppercase tracking-wider text-text-secondary">{props.label}</span>
         <div
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-border-weaker-base bg-bg-elevated text-text-secondary"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-border-weaker-base bg-bg-elevated text-text-secondary"
           style={props.accent ? { color: props.accent } : undefined}
         >
           <PixelIcon name={props.icon} size={20} />

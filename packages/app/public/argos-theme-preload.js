@@ -3,7 +3,7 @@
   // Única fuente de verdad: localStorage["argos-color-scheme"] (light | dark | system).
   // El runtime (ThemeProvider) es el dueño de los cambios posteriores.
   // OJO: los colores del meta theme-color (#121212 / #fafafa) deben coincidir con
-  // THEME_COLOR en packages/ui/src/theme/context.tsx y con --bg-base de theme.css.
+  // --bg-base de packages/ui/src/styles/theme.css (el runtime los lee de la variable).
   var scheme = localStorage.getItem("argos-color-scheme") || "system"
   var isDark =
     scheme === "dark" ||

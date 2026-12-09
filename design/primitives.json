@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "source": "docs/frontend/DESIGN.md",
+  "primitives": [
+    {
+      "id": "PRIM-01",
+      "name": "Button / IconButton",
+      "usedBy": "button.tsx, icon-button.tsx",
+      "states": "Usar siempre; prohibidos botones hand-rolled con clases sueltas en páginas/diálogos",
+      "useWhen": "",
+      "dontUseWhen": "",
+      "companions": [],
+      "deprecated": false,
+      "replacement": null,
+      "source": null
+    },
+    {
+      "id": "PRIM-02",
+      "name": "TextField / TextInput / TextArea / Field",
+      "usedBy": "text-field.tsx, text-input.tsx, textarea.tsx, field.tsx",
+      "states": "Label visible asociado (for/id o Field+Kobalte); placeholder ≠ label",
+      "useWhen": "",
+      "dontUseWhen": "",
+      "companions": [],
+      "deprecated": false,
+      "replacement": null,
+      "source": null
+    },
+    {
+      "id": "PRIM-03",
+      "name": "Dialog / Popover / Tooltip / HoverCard / Toast",
+      "usedBy": "dialog.tsx, popover.tsx, tooltip.tsx, hover-card.tsx, toast.tsx",
+      "states": "Foco atrapado/retornado lo da Kobalte; no reimplementar",
+      "useWhen": "",
+      "dontUseWhen": "",
+      "companions": [],
+      "deprecated": false,
+      "replacement": null,
+      "source": null
+    },
+    {
+      "id": "PRIM-04",
+      "name": "Tabs / Accordion / Collapsible",
+      "usedBy": "tabs.tsx, accordion.tsx, collapsible.tsx",
+      "states": "Navegación por flechas del primitive",
+      "useWhen": "",
+      "dontUseWhen": "",
+      "companions": [],
+      "deprecated": false,
+      "replacement": null,
+      "source": null
+    },
+    {
+      "id": "PRIM-05",
+      "name": "Menu / DropdownMenu / ContextMenu / List / Select",
+      "usedBy": "menu.tsx, dropdown-menu.tsx, context-menu.tsx, list.tsx, select.tsx",
+      "states": "—",
+      "useWhen": "",
+      "dontUseWhen": "",
+      "companions": [],
+      "deprecated": false,
+      "replacement": null,
+      "source": null
+    },
+    {
+      "id": "PRIM-06",
+      "name": "Checkbox / Radio / RadioGroup / Switch / SegmentedControl",
+      "usedBy": "checkbox.tsx, radio*.tsx, switch.tsx, segmented-control.tsx",
+      "states": "—",
+      "useWhen": "",
+      "dontUseWhen": "",
+      "companions": [],
+      "deprecated": false,
+      "replacement": null,
+      "source": null
+    },
+    {
+      "id": "PRIM-07",
+      "name": "Card / Badge / Tag / Avatar / Progress / Spinner",
+      "usedBy": "card.tsx, badge.tsx, tag.tsx, avatar.tsx, progress*.tsx, spinner.tsx",
+      "states": "Severidad vía tokens --severity-* (utils/severity.tsx, excepción documentada SeverityBadge)",
+      "useWhen": "",
+      "dontUseWhen": "",
+      "companions": [],
+      "deprecated": false,
+      "replacement": null,
+      "source": null
+    },
+    {
+      "id": "PRIM-08",
+      "name": "Icon / AppIcon / FileIcon / ProviderIcon",
+      "usedBy": "icon.tsx, app-icon.tsx, file-icon.tsx, provider-icon.tsx",
+      "states": "Icono solo ⇒ nombre accesible obligatorio",
+      "useWhen": "",
+      "dontUseWhen": "",
+      "companions": [],
+      "deprecated": false,
+      "replacement": null,
+      "source": null
+    },
+    {
+      "id": "PRIM-09",
+      "name": "SessionTurn / MessagePart / BasicTool / ToolErrorCard / SessionReview",
+      "usedBy": "session-turn.tsx, message-part*.tsx, basic-tool.tsx, tool-error-card.tsx, session-review.tsx",
+      "states": "Superficie propia de Argos (timeline)",
+      "useWhen": "",
+      "dontUseWhen": "",
+      "companions": [],
+      "deprecated": false,
+      "replacement": null,
+      "source": null
+    },
+    {
+      "id": "PRIM-10",
+      "name": "ThinkingOrb",
+      "usedBy": "thinking-orb.tsx (+ src/thinking-orb.ts)",
+      "states": "Estado \"listening\" de ConnectionGate; decorativo ⇒ aria-hidden",
+      "useWhen": "",
+      "dontUseWhen": "",
+      "companions": [],
+      "deprecated": false,
+      "replacement": null,
+      "source": null
+    }
+  ]
+}

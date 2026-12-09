@@ -62,16 +62,22 @@ Scans stay blocked when the required runtime is unavailable. WSL2 supplies the L
 
 ## Start from source
 
-Install **Node.js 22.13+**, **pnpm 11.8.0**, **Bun 1.3.14**, and the **Go version in [go.mod](argos-bin/go.mod)**. The first build downloads pinned runtime dependencies. Windows also requires WSL2.
+Install **Node.js 22.13+** from nodejs.org. The repository pins pnpm via `packageManager`, so activate it with Corepack (included with Node) instead of installing pnpm globally:
 
-```bash
+```powershell
+corepack enable
+```
+
+You also need **Bun 1.3.14** and the **Go version in [go.mod](argos-bin/go.mod)** to build from source. Run every command from the root of the cloned repository — `ERR_PNPM_NO_IMPORTER_MANIFEST_FOUND` means you are outside it. The first build downloads pinned runtime dependencies. Windows also requires WSL2, which the app offers to install for you on first run.
+
+```powershell
 git clone https://github.com/iwiels/ARGOS.git argos
 cd argos
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-This opens the development desktop. **To enable web audits, build the container worker first** using the [platform-specific instructions](docs/installation.md#build-from-source); the default source build keeps scans disabled without it.
+This opens the development desktop. When Docker is reachable, the dev build also builds the pinned Linux worker image automatically, so web audits are enabled after the first run; when Docker is missing, the in-app notice can install and start Docker Desktop (Windows) — then enable **Settings > Resources > WSL Integration > ArgosRuntime** inside Docker Desktop and press **Check now**. See [platform requirements](docs/installation.md) for packaging details.
 
 Then:
 

@@ -148,7 +148,7 @@ export function ModelSelectorPopover(props: {
       </Kobalte.Trigger>
       <Kobalte.Portal>
         <Kobalte.Content
-          class="model-selector-popover w-80 max-h-96 flex flex-col rounded-xl border border-border-strong bg-bg-surface/95 shadow-2xl backdrop-blur-md z-50 outline-none overflow-hidden"
+          class="model-selector-popover w-80 max-h-96 flex flex-col rounded-lg border border-border-strong bg-bg-surface/95 shadow-2xl backdrop-blur-md z-50 outline-none overflow-hidden"
           onEscapeKeyDown={(event) => {
             close("escape")
             event.preventDefault()

@@ -34,7 +34,7 @@ export function createPromptEditor(input: PromptEditorInput) {
   const mirror = { input: false }
 
   const clearEditor = () => {
-    input.editor().innerHTML = ""
+    input.editor().replaceChildren()
   }
 
   const setEditorText = (text: string) => {

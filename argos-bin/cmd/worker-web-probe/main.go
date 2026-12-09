@@ -145,6 +145,8 @@ func executeProbe(ctx context.Context, request workerprobe.Request, client *http
 
 func registerProbe(server *mcp.Server, env *tools.Env, name string) {
 	switch name {
+	case "web.artifact":
+		tools.RegisterArtifact(server, env)
 	case "web.csrf":
 		tools.RegisterCSRF(server, env)
 	case "web.graphql":
@@ -155,6 +157,8 @@ func registerProbe(server *mcp.Server, env *tools.Env, name string) {
 		tools.RegisterOAuth(server, env)
 	case "web.prompt_injection":
 		tools.RegisterPromptInjection(server, env)
+	case "web.ssrf":
+		tools.RegisterSSRF(server, env)
 	case "web.ssti":
 		tools.RegisterSSTI(server, env)
 	}

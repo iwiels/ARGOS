@@ -848,6 +848,7 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
       ref={(el) => (fileInputRef = el)}
       id="prompt-attachment-input"
       name="prompt-attachment-input"
+      aria-label={language.t("prompt.action.attachFile")}
       type="file"
       multiple
       accept={ACCEPTED_FILE_TYPES.join(",")}
@@ -1317,6 +1318,7 @@ export const PromptInput: Component<PromptInputProps> = (props) => {
                         
                       >
                   <Select
+                    aria-label={language.t("command.model.variant.cycle")}
                     options={variants()}
                     current={local.model.variant.current() ?? "default"}
                     label={(x) => (x === "default" ? language.t("common.default") : x)}

@@ -102,7 +102,7 @@ export function ScopeBriefing(props: { worktree?: string }) {
 
       <section
         aria-label={language.t("home.title")}
-        class="w-full flex flex-col gap-4 rounded-[4px] border border-border-weaker-base bg-bg-surface p-5 shadow-xs"
+        class="w-full flex flex-col gap-4 rounded-sm border border-border-weaker-base bg-bg-surface p-5 shadow-xs"
       >
           <div class="grid grid-cols-2 gap-4 border-b border-border-weaker-base pb-4">
             <div class="flex flex-col gap-1.5">
@@ -119,7 +119,7 @@ export function ScopeBriefing(props: { worktree?: string }) {
             <Show
               when={hasScope()}
               fallback={
-                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 p-3 rounded-[4px] border border-state-fg-warning/25 bg-state-fg-warning/5">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 p-3 rounded-sm border border-state-fg-warning/25 bg-state-fg-warning/5">
                   <div class="flex items-center gap-2.5">
                     <PixelIcon name="radar" size={18} class="text-state-fg-warning shrink-0" />
                     <div class="flex flex-col gap-0.5">
@@ -152,7 +152,7 @@ export function ScopeBriefing(props: { worktree?: string }) {
                 </div>
               }
             >
-              <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 p-3 rounded-[4px] border border-accent/25 bg-accent/5">
+              <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 p-3 rounded-sm border border-accent/25 bg-accent/5">
                 <div class="flex flex-col gap-1.5 min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="size-2 rounded-full bg-severity-fg-low shrink-0" />

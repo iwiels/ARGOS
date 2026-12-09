@@ -17,9 +17,10 @@ import (
 
 // RegisterVectors registers the eight business-logic web tools.
 //
-// Linux-first routes the six HTTP-only probes through the isolated scope-gateway
-// worker. SSRF and request-smuggling remain unavailable in that profile until
-// the runtime provides a target-reachable callback and scoped raw TCP support.
+// Linux-first routes the HTTP-only probes (including non-blind SSRF) through
+// the isolated scope-gateway worker. Blind SSRF confirmation still needs a
+// target-reachable callback, and request-smuggling needs scoped raw TCP
+// support; neither is provided by that profile yet.
 func RegisterVectors(s *mcp.Server, env *Env) {
 	RegisterJWT(s, env)
 	RegisterSSRF(s, env)

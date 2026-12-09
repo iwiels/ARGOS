@@ -208,28 +208,33 @@ export function exportReportToHtml(report: Report): string {
   <title>${escapeHtml(report.title)}</title>
   <style>
     :root {
-      --bg: #090d16;
-      --bg-surface: #111827;
-      --bg-card: #1f2937;
-      --border: #374151;
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --accent: #38bdf8;
-      --critical: #ef4444;
-      --high: #f97316;
-      --medium: #eab308;
-      --low: #3b82f6;
-      --info: #6b7280;
+      --bg: #121212;
+      --bg-surface: #191919;
+      --bg-card: #242424;
+      --border: #2e2e2e;
+      --text: #F5F5F5;
+      --text-muted: #B0B0B0;
+      --accent: #10B981;
+      --critical: #F87171;
+      --high: #FB923C;
+      --medium: #FACC15;
+      --low: #60A5FA;
+      --info: #a3b0c0;
     }
     @media (prefers-color-scheme: light) {
       :root {
-        --bg: #f8fafc;
+        --bg: #fafafa;
         --bg-surface: #ffffff;
-        --bg-card: #f1f5f9;
-        --border: #e2e8f0;
-        --text: #0f172a;
-        --text-muted: #64748b;
-        --accent: #0284c7;
+        --bg-card: #f4f4f5;
+        --border: #e4e4e7;
+        --text: #09090b;
+        --text-muted: #52525b;
+        --accent: #047857;
+        --critical: #991b1b;
+        --high: #9a3412;
+        --medium: #854d0e;
+        --low: #1d4ed8;
+        --info: #4b5563;
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -314,11 +319,11 @@ export function exportReportToHtml(report: Report): string {
       text-transform: uppercase;
       font-family: monospace;
     }
-    .badge-critical { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid #ef4444; }
-    .badge-high { background: rgba(249, 115, 22, 0.15); color: #f97316; border: 1px solid #f97316; }
-    .badge-medium { background: rgba(234, 179, 8, 0.15); color: #eab308; border: 1px solid #eab308; }
-    .badge-low { background: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid #3b82f6; }
-    .badge-info { background: rgba(107, 114, 128, 0.15); color: #6b7280; border: 1px solid #6b7280; }
+    .badge-critical { background: rgba(239, 68, 68, 0.15); color: var(--critical); border: 1px solid var(--critical); }
+    .badge-high { background: rgba(249, 115, 22, 0.15); color: var(--high); border: 1px solid var(--high); }
+    .badge-medium { background: rgba(234, 179, 8, 0.15); color: var(--medium); border: 1px solid var(--medium); }
+    .badge-low { background: rgba(59, 130, 246, 0.15); color: var(--low); border: 1px solid var(--low); }
+    .badge-info { background: rgba(107, 114, 128, 0.15); color: var(--info); border: 1px solid var(--info); }
     table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
     th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
     th { background: var(--bg-card); font-weight: 600; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
@@ -336,7 +341,7 @@ export function exportReportToHtml(report: Report): string {
     @media print {
       body { background: white !important; color: black !important; padding: 0; }
       .container { max-width: 100%; }
-      .card, .finding-card, .meta-grid, .kpi-card { border-color: #cbd5e1 !important; background: white !important; }
+      .card, .finding-card, .meta-grid, .kpi-card { border-color: var(--border) !important; background: white !important; }
       .kpi-num, h1, h2, h3, p, td, th { color: black !important; }
       .no-print { display: none !important; }
       .page-break { page-break-before: always; }

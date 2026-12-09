@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-style: normal;
   font-weight: 530;
   font-size: 13px;
@@ -35,7 +35,7 @@
 [data-component="button"][data-size="small"] {
   height: 24px;
   padding: 0 9px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 [data-component="button"][data-size="large"] {

@@ -16,16 +16,19 @@ export function useSpring(target: () => number, options?: Opt | (() => Opt)) {
   const [value, setValue] = createSignal(target())
   const source = motionValue(value())
   const spring = motionValue(value())
+  const reduced =
+    typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
   let config = read()
-  let stop = attachSpring(spring, source, config)
+  let stop = reduced ? () => {} : attachSpring(spring, source, config)
   let off = spring.on("change", (next: number) => setValue(next))
 
   createEffect(() => {
     source.set(target())
+    if (reduced) spring.set(target())
   })
 
   createEffect(() => {
-    if (!options) return
+    if (!options || reduced) return
     const next = read()
     if (eq(config, next)) return
     config = next

@@ -1,0 +1,39 @@
+[
+  {
+    "rule": "hydration-render-hazard",
+    "reason": "Argos renderer is CSR SolidJS inside Electron with no SSR or hydration; Date.now() during render cannot produce a hydration mismatch."
+  },
+  {
+    "rule": "localhost-hardcoded",
+    "reason": "The Electron renderer talks to the local Argos sidecar by design (127.0.0.1/localhost); sampled hits are test fixtures with fake local servers."
+  },
+  {
+    "rule": "copy-buzzword",
+    "reason": "Sampled hits match Tailwind token class substrings such as bg-bg-elevated inside class strings, not user-facing copy."
+  },
+  {
+    "rule": "a11y-autofocus",
+    "reason": "Autofocus sites are modal-dialog first-field focus management (APG dialog pattern) and dialog listbox containers that manage focus themselves."
+  },
+  {
+    "rule": "hook-in-condition",
+    "reason": "Sampled sites call Solid context hooks (useLocal/useSync/useServerSDK), not React hooks; Solid reactive primitives are valid in these scopes."
+  },
+  {
+    "rule": "target-blank",
+    "file": "sidebar-shell.tsx",
+    "reason": "The only flagged anchor already carries rel=\"noopener noreferrer\" on the following line (verified at sidebar-shell.tsx:86)."
+  },
+  {
+    "rule": "a11y-title-tooltip",
+    "reason": "Sampled title attributes on controls are supplementary tooltips with names from aria-label or visible text (verified on remove-item and copy buttons); informational titles on truncated text (e.g. tool subtitles) remain a known P2."
+  },
+  {
+    "rule": "focus-container-wrapper",
+    "reason": "Sampled focusable containers are labelled scrollable regions (role=region) and dialog keyboard-management surfaces, where an enlarged focus stop is the intended pattern."
+  },
+  {
+    "rule": "infinite-motion",
+    "reason": "Remaining infinite animations signal live state (topology flow, HUD live dot, update spinner) and are covered by the global prefers-reduced-motion kill-switch in app/ui styles."
+  }
+]

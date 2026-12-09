@@ -89,6 +89,11 @@ for (const goarch of ["amd64", "arm64"] as const) {
     }
   } else if (process.env.ARGOS_REQUIRE_LINUX_WORKER_IMAGE === "1") {
     throw new Error(`Linux worker package for ${goarch} is required; set ARGOS_BUILD_LINUX_WORKER_IMAGE=1 and rebuild`)
+  } else {
+    process.stderr.write(
+      `[linux-runtime] No Linux worker package for ${goarch}: web audits are disabled in this build. ` +
+        `Run with ARGOS_BUILD_LINUX_WORKER_IMAGE=1 (PowerShell: $env:ARGOS_BUILD_LINUX_WORKER_IMAGE = "1") to include the worker.\n`,
+    )
   }
 
   const serverDir = join(targetDir, "server")

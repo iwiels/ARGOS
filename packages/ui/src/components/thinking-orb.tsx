@@ -20,6 +20,7 @@ export function ThinkingOrb(props: ThinkingOrbProps) {
     const ctx = canvasRef.getContext("2d")
     if (!ctx) return
 
+    const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
     let startTime = performance.now()
 
     const render = (now: number) => {
@@ -56,7 +57,7 @@ export function ThinkingOrb(props: ThinkingOrbProps) {
       }
       ctx.restore()
 
-      animId = requestAnimationFrame(render)
+      if (!reduced) animId = requestAnimationFrame(render)
     }
 
     animId = requestAnimationFrame(render)
@@ -66,5 +67,5 @@ export function ThinkingOrb(props: ThinkingOrbProps) {
     })
   })
 
-  return <canvas ref={canvasRef} class={`inline-block ${props.class ?? ""}`} />
+  return <canvas ref={canvasRef} aria-hidden="true" class={`inline-block ${props.class ?? ""}`} />
 }

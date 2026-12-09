@@ -43,8 +43,7 @@ function Option(props: {
       ref={props.ref}
       data-slot="question-option"
       data-picked={props.picked}
-      role={props.multi ? "checkbox" : "radio"}
-      aria-checked={props.picked}
+      aria-pressed={props.picked}
       disabled={props.disabled}
       onFocus={props.onFocus}
       onClick={props.onClick}
@@ -479,7 +478,7 @@ export const SessionQuestionDock: Component<{ request: QuestionRequest; onSubmit
       <Show when={multi()} fallback={<div data-slot="question-hint">{language.t("ui.question.singleHint")}</div>}>
         <div data-slot="question-hint">{language.t("ui.question.multiHint")}</div>
       </Show>
-      <div data-slot="question-options">
+      <div data-slot="question-options" role="group" aria-label={question()?.question}>
         <For each={options()}>
           {(opt, i) => (
             <Option
@@ -504,8 +503,7 @@ export const SessionQuestionDock: Component<{ request: QuestionRequest; onSubmit
               data-slot="question-option"
               data-custom="true"
               data-picked={on()}
-              role={multi() ? "checkbox" : "radio"}
-              aria-checked={on()}
+              aria-pressed={on()}
               disabled={sending()}
               onFocus={() => setStore("focus", options().length)}
               onClick={customOpen}
@@ -522,8 +520,6 @@ export const SessionQuestionDock: Component<{ request: QuestionRequest; onSubmit
             data-slot="question-option"
             data-custom="true"
             data-picked={on()}
-            role={multi() ? "checkbox" : "radio"}
-            aria-checked={on()}
             onMouseDown={(e) => {
               if (sending()) {
                 e.preventDefault()
@@ -545,6 +541,7 @@ export const SessionQuestionDock: Component<{ request: QuestionRequest; onSubmit
                 ref={focusCustom}
                 data-slot="question-custom-input"
                 placeholder={customPlaceholder()}
+                aria-label={customLabel()}
                 value={input()}
                 rows={1}
                 disabled={sending()}

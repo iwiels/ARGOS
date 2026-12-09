@@ -62,7 +62,7 @@
     --danger: #EF4444;
 
     /* ── 16 Primarios: Focus ── */
-    --focus-ring: rgba(16, 185, 129, 0.55);
+    --focus-ring: #10B981;
 
     /* ── 16 Primarios: Icon (2) ── */
     --icon: var(--black-100);
@@ -392,7 +392,7 @@
     --danger: #dc2626;
 
     /* ── 16 Primarios: Focus ── */
-    --focus-ring: rgba(4, 120, 87, 0.55);
+    --focus-ring: #047857;
 
     /* ── 16 Primarios: Icon ── */
     --icon: var(--grey-600);

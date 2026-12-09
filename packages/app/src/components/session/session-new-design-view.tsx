@@ -104,7 +104,7 @@ export function NewSessionDesignView(props: {
         </div>
 
         {/* Main Prompt Input Box */}
-        <div class="w-full rounded-xl bg-bg-surface border border-border-weaker-base shadow-sm">
+        <div class="w-full rounded-lg bg-bg-surface border border-border-weaker-base shadow-sm">
           {props.children}
         </div>
       </div>

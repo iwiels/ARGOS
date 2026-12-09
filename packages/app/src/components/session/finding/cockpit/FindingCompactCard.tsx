@@ -51,7 +51,6 @@ export function FindingCompactCard(props: {
 
   return (
     <article
-      onClick={() => props.onSelect()}
       class={`group relative flex cursor-pointer flex-col gap-1.5 rounded-xs border p-3 transition-colors ${
         props.isSelected
           ? "border-border-default bg-bg-elevated shadow-xs"
@@ -62,7 +61,15 @@ export function FindingCompactCard(props: {
         "border-left-color": railColor(),
       }}
     >
+      <button
+        type="button"
+        onClick={() => props.onSelect()}
+        aria-label={`${f().severity}: ${f().title}`}
+        aria-current={props.isSelected ? true : undefined}
+        class="absolute inset-0 rounded-xs cursor-pointer focus-visible:outline-none focus-visible:[box-shadow:inset_0_0_0_2px_var(--focus-ring)]"
+      />
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-11-mono text-text-tertiary">
+        <span class="sr-only">{`${f().severity}. `}</span>
         <span class={`font-semibold ${props.isSelected ? "text-text-primary" : "text-text-secondary"}`}>
           {f().shortId}
         </span>
@@ -103,16 +110,17 @@ export function FindingCompactCard(props: {
           type="button"
           onClick={handleCycleStatus}
           title={language.t("findings.status.changeTooltip")}
-          class="ml-auto inline-flex items-center gap-1.5 text-xs transition-opacity hover:opacity-80"
+          aria-label={`${language.t("findings.status.changeTooltip")}: ${statusLabel()}`}
+          class="relative ml-auto inline-flex items-center gap-1.5 text-xs transition-opacity hover:opacity-80"
         >
           <span class={`size-1.5 rounded-full ${statusStyle().dot}`} />
           <span class={statusStyle().text}>{statusLabel()}</span>
         </button>
       </div>
 
-      <h4 class="text-sm font-medium leading-snug text-text-primary line-clamp-2">
+      <h2 class="text-sm font-medium leading-snug text-text-primary line-clamp-2">
         {f().title}
-      </h4>
+      </h2>
 
       <p class="font-mono text-11-mono text-text-tertiary truncate">
         {f().target ?? "Objetivo no disponible"}

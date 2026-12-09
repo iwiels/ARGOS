@@ -9,6 +9,12 @@ const verifiedWebToolNames: Record<string, string> = {
   argos_web_web_oauth: "web.oauth",
   argos_web_web_prompt_injection: "web.prompt_injection",
   argos_web_web_ssti: "web.ssti",
+  argos_web_web_fuzz: "web.fuzz",
+  argos_web_web_params: "web.params",
+  argos_web_web_xss: "web.xss",
+  argos_web_web_crawl: "web.crawl",
+  argos_web_web_ssrf: "web.ssrf",
+  argos_web_web_sqli: "web.sqli",
   "argos-web_web_csrf": "web.csrf",
   "argos-web_web_scan": "web.scan",
   "argos-web_web_waf": "web.waf",
@@ -17,6 +23,12 @@ const verifiedWebToolNames: Record<string, string> = {
   "argos-web_web_oauth": "web.oauth",
   "argos-web_web_prompt_injection": "web.prompt_injection",
   "argos-web_web_ssti": "web.ssti",
+  "argos-web_web_fuzz": "web.fuzz",
+  "argos-web_web_params": "web.params",
+  "argos-web_web_xss": "web.xss",
+  "argos-web_web_crawl": "web.crawl",
+  "argos-web_web_ssrf": "web.ssrf",
+  "argos-web_web_sqli": "web.sqli",
 }
 
 export const runtimeProbeToolName = (toolName: string) => verifiedWebToolNames[toolName]
@@ -58,13 +70,25 @@ export const runtimeProbeEvidence = (
   const value = result as Record<string, unknown>
   if (
     value.tool !== runtimeTool ||
-    value.status !== "completed" ||
     value.aborted === true ||
     value.degraded === true ||
     value.truncated === true ||
     value.output_truncated === true
   ) {
     return
+  }
+  const inconclusive = value.status === "timeout" || value.inconclusive === true || value.timed_out === true
+  if (!inconclusive && value.status !== "completed") {
+    return
+  }
+  if (inconclusive) {
+    return {
+      runtimeTool,
+      status: "inconclusive",
+      findingCount: Array.isArray(value.findings) ? value.findings.length : 0,
+      evidenceHash: createHash("sha256").update(input.output).digest("hex"),
+      evidenceRef: evidenceReference(input),
+    }
   }
 
   let findingCount: number
@@ -91,6 +115,14 @@ export const runtimeProbeEvidence = (
       return
     }
     findingCount = 0
+  } else if (runtimeTool === "web.params") {
+    if (!Array.isArray(value.params)) return
+    findingCount = value.params.length
+    status = findingCount > 0 ? "executed" : "no-finding"
+  } else if (runtimeTool === "web.crawl") {
+    if (!Array.isArray(value.endpoints)) return
+    findingCount = 0
+    status = "executed"
   } else {
     if (!Array.isArray(value.findings)) return
     findingCount = value.findings.length

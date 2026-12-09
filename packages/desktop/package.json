@@ -20,9 +20,9 @@
     "preview": "electron-vite preview",
     "prepackage": "tsx ./scripts/prebuild.ts",
     "package": "electron-builder --config electron-builder.config.ts",
-    "package:mac": "electron-builder --mac --config electron-builder.config.ts",
-    "package:win": "electron-builder --win --config electron-builder.config.ts",
-    "package:linux": "electron-builder --linux --config electron-builder.config.ts --publish never",
+    "package:mac": "tsx ./scripts/prebuild.ts && electron-builder --mac --config electron-builder.config.ts",
+    "package:win": "tsx ./scripts/prebuild.ts && electron-builder --win --config electron-builder.config.ts",
+    "package:linux": "tsx ./scripts/prebuild.ts && electron-builder --linux --config electron-builder.config.ts --publish never",
     "build:worker-runtime": "tsx ./scripts/build-worker-runtime.ts",
     "native:build": "pnpm --prefix native install"
   },

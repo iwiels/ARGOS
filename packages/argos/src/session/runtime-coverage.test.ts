@@ -166,6 +166,55 @@ test("does not treat a missing passive WAF fingerprint as a no-finding result", 
 	).toMatchObject({ runtimeTool: "web.waf", status: "inconclusive", findingCount: 0 })
 })
 
+test("attests fuzz, params, xss, and crawl results and maps timeouts to inconclusive", () => {
+  const input = {
+    sessionID: "ses_runtime_coverage",
+    messageID: "msg_runtime_coverage",
+    partID: "prt_runtime_coverage",
+    truncated: false,
+  }
+  const xssTimeout = JSON.stringify({
+    tool: "web.xss",
+    target: "https://app.example.test",
+    status: "timeout",
+    timed_out: true,
+    inconclusive: true,
+    findings: [],
+  })
+  expect(runtimeProbeEvidence({ ...input, toolName: "argos-web_web_xss", output: xssTimeout })).toMatchObject({
+    runtimeTool: "web.xss",
+    status: "inconclusive",
+    findingCount: 0,
+  })
+
+  const params = JSON.stringify({
+    tool: "web.params",
+    target: "https://app.example.test",
+    status: "completed",
+    params: [{ param: "id", status: 200, length: 10 }],
+  })
+  expect(runtimeProbeEvidence({ ...input, toolName: "argos-web_web_params", output: params })).toMatchObject({
+    runtimeTool: "web.params",
+    status: "executed",
+    findingCount: 1,
+  })
+
+  const crawl = JSON.stringify({
+    tool: "web.crawl",
+    target: "https://app.example.test",
+    status: "completed",
+    endpoints: ["https://app.example.test/"],
+  })
+  expect(runtimeProbeEvidence({ ...input, toolName: "argos-web_web_crawl", output: crawl })).toMatchObject({
+    runtimeTool: "web.crawl",
+    status: "executed",
+    findingCount: 0,
+  })
+  expect(runtimeProbeToolName("argos-web_web_fuzz")).toBe("web.fuzz")
+  expect(runtimeProbeToolName("argos-web_web_ssrf")).toBe("web.ssrf")
+  expect(runtimeProbeToolName("argos-web_web_sqli")).toBe("web.sqli")
+})
+
 test("rejects truncated, malformed, incomplete, mismatched, and non-worker outputs", () => {
   const input = {
     toolName: "argos-web_web_jwt",

@@ -620,6 +620,12 @@ export default function Layout(props: ParentProps) {
 
   return (
     <div class="relative bg-bg-base flex-1 min-h-0 min-w-0 flex flex-col select-none [&_input]:select-text [&_textarea]:select-text [&_[contenteditable]]:select-text">
+      <a
+        href="#main-content"
+        class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[100] focus:rounded-sm focus:bg-bg-elevated focus:px-3 focus:py-2 focus:text-sm focus:text-text-primary focus:outline-none focus:[box-shadow:0_0_0_2px_var(--focus-ring)]"
+      >
+        {language.t("app.skipToContent")}
+      </a>
       {autoselecting() ?? ""}
       <Titlebar update={titlebarUpdate} />
       <div class="relative flex-1 min-h-0 min-w-0 flex" data-component="layout-columns">
@@ -631,7 +637,7 @@ export default function Layout(props: ParentProps) {
             onClick={closeSidebar}
           />
         </Show>
-        <main class="relative z-10 flex h-full min-h-0 min-w-0 w-full flex-1 flex-col overflow-x-hidden bg-bg-base contain-strict">
+        <main id="main-content" tabindex={-1} class="relative z-10 flex h-full min-h-0 min-w-0 w-full flex-1 flex-col overflow-x-hidden bg-bg-base contain-strict focus:outline-none">
           <Show when={!autoselecting.loading} fallback={<div class="size-full" />}>
             {props.children}
           </Show>

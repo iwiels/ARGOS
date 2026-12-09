@@ -59,16 +59,26 @@ export const resolve = Effect.fn("SessionTools.resolve")(function* (input: {
    * desktop). Al excederse la tool falla y la sesión queda marcada como
    * abortada: las tools siguientes no llegan a disparar contra el target.
    */
-  const charge = Effect.fnUntraced(function* (sessionID: string) {
+  const charge = Effect.fnUntraced(function* (sessionID: string, toolName?: string) {
     if (yield* input.killSwitch.isAborted(sessionID)) {
       const reason = yield* input.killSwitch.reason(sessionID)
-      return yield* Effect.fail(new Error(`SESSION ABORTED: ${reason ?? "aborted by operator"}`))
+      const startsNewEngagement =
+        toolName !== undefined &&
+        EngagementBudget.isAuditRunStartTool(toolName) &&
+        reason?.startsWith("budget exceeded: wall-clock")
+      if (!startsNewEngagement) {
+        return yield* Effect.fail(new Error(`SESSION ABORTED: ${reason ?? "aborted by operator"}`))
+      }
+      yield* input.budget.reset(sessionID)
+      yield* input.killSwitch.clear(sessionID)
     }
     yield* input.budget.consumeToolCall(sessionID).pipe(
       Effect.catchTag("EngagementBudget.BudgetExceededError", (error) =>
         Effect.gen(function* () {
           yield* input.killSwitch.abort(sessionID, `budget exceeded: ${error.dimension}`)
-          return yield* Effect.fail(new Error(`BUDGET EXCEEDED (${error.dimension}): ${error.used}/${error.limit}`))
+          return yield* Effect.fail(
+            new Error(EngagementBudget.budgetExceededMessage(error.dimension, error.used, error.limit)),
+          )
         }),
       ),
     )
@@ -120,7 +130,7 @@ export const resolve = Effect.fn("SessionTools.resolve")(function* (input: {
         return run.promise(
           Effect.gen(function* () {
             const ctx = context(args, options)
-            yield* charge(ctx.sessionID)
+            yield* charge(ctx.sessionID, item.id)
             yield* plugin.trigger(
               "tool.execute.before",
               { tool: item.id, sessionID: ctx.sessionID, callID: ctx.callID },
@@ -162,7 +172,7 @@ export const resolve = Effect.fn("SessionTools.resolve")(function* (input: {
       run.promise(
         Effect.gen(function* () {
           const ctx = context(args, opts)
-          yield* charge(ctx.sessionID)
+          yield* charge(ctx.sessionID, key)
           yield* assertMcpToolScope(input.scopeService, ctx.sessionID, key, args)
           yield* plugin.trigger(
             "tool.execute.before",

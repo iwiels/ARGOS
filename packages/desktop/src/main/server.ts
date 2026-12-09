@@ -192,6 +192,7 @@ function resolveArgosMcpEnv(): Record<string, string> {
       if (def.name === "argos-web") {
         entry.env = {
           ARGOS_REQUIRE_CONTAINER_AUDIT: "1",
+          ARGOS_MCP_TIMEOUT_MS: "300000",
           ...(process.env.ARGOS_BROWSER_WORKER_AVAILABLE === "1" ? { ARGOS_BROWSER_WORKER_AVAILABLE: "1" } : {}),
         }
       }
@@ -306,13 +307,19 @@ function isExecutable(path: string | undefined) {
 function probeDockerRuntime() {
   const cliPath = findExecutableOnPath("docker")
   if (!cliPath) return dockerRuntimeAvailability(null, null)
-  const result = spawnSync(cliPath, ["info", "--format", "{{.ServerVersion}}"], {
-    encoding: "utf8",
-    timeout: 3_000,
-    windowsHide: true,
-  })
-  const serverVersion = result.status === 0 ? result.stdout.trim() || null : null
-  return dockerRuntimeAvailability(cliPath, serverVersion)
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt > 0) {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 750)
+    }
+    const result = spawnSync(cliPath, ["info", "--format", "{{.ServerVersion}}"], {
+      encoding: "utf8",
+      timeout: 3_000,
+      windowsHide: true,
+    })
+    const serverVersion = result.status === 0 ? result.stdout.trim() || null : null
+    if (serverVersion) return dockerRuntimeAvailability(cliPath, serverVersion)
+  }
+  return dockerRuntimeAvailability(cliPath, null)
 }
 
 function probeDockerWorker(docker: ReturnType<typeof probeDockerRuntime>) {

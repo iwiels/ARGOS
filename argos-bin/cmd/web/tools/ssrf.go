@@ -87,6 +87,10 @@ func RegisterSSRF(s *mcp.Server, env *Env) {
 			res["probes"] = report.probes
 			res["baseline_status"] = report.baselineStatus
 			res["oob_callback"] = report.oobCallback
+			res["oob_available"] = env.OOBServer != nil
+			if env.OOBServer == nil {
+				res["oob_note"] = "blind SSRF confirmation unavailable: no target-reachable OOB callback in this runtime profile; non-blind probes still ran"
+			}
 			env.publishFindings(res, fs)
 			res["truncated"] = truncated
 			res["summary"] = fmt.Sprintf("%d SSRF indicators", len(fs))

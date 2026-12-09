@@ -33,22 +33,18 @@ export function SessionRevertDock(props: {
 
   return (
     <DockTray data-component="session-revert-dock">
-      <div
-        class="pl-3 pr-2 py-2 flex items-center gap-2"
-        role="button"
-        tabIndex={0}
-        aria-expanded={!store.collapsed}
-        onClick={toggle}
-        onKeyDown={(event) => {
-          if (event.key !== "Enter" && event.key !== " ") return
-          event.preventDefault()
-          toggle()
-        }}
-      >
-        <span class="shrink-0 text-14-regular text-text-strong cursor-default">{label()}</span>
-        <Show when={store.collapsed && preview()}>
-          <span class="min-w-0 flex-1 truncate text-14-regular text-text-base cursor-default">{preview()}</span>
-        </Show>
+      <div class="pl-3 pr-2 py-2 flex items-center gap-2">
+        <button
+          type="button"
+          aria-expanded={!store.collapsed}
+          onClick={toggle}
+          class="flex min-h-6 min-w-0 flex-1 items-center gap-2 text-left"
+        >
+          <span class="shrink-0 text-14-regular text-text-strong">{label()}</span>
+          <Show when={store.collapsed && preview()}>
+            <span class="min-w-0 flex-1 truncate text-14-regular text-text-base">{preview()}</span>
+          </Show>
+        </button>
         <div class="ml-auto shrink-0">
           <IconButton
             data-collapsed={store.collapsed ? "true" : "false"}
@@ -56,14 +52,7 @@ export function SessionRevertDock(props: {
             size="normal"
             variant="ghost"
             style={{ transform: `rotate(${store.collapsed ? 180 : 0}deg)` }}
-            onMouseDown={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-            }}
-            onClick={(event) => {
-              event.stopPropagation()
-              toggle()
-            }}
+            onClick={toggle}
             aria-label={
               store.collapsed ? language.t("session.revertDock.expand") : language.t("session.revertDock.collapse")
             }

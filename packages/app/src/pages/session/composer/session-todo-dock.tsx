@@ -29,6 +29,7 @@ function dot(status: Todo["status"]) {
         cx="6"
         cy="6"
         r="3"
+        class="motion-reduce:[animation:none]"
         style={{
           animation: "var(--animate-pulse-scale)",
           "transform-origin": "center",
@@ -101,19 +102,14 @@ export function SessionTodoDock(props: {
       }}
     >
       <div ref={contentRef}>
-        <div
-          data-action="session-todo-toggle"
-          class="pl-3 pr-2 py-2 flex items-center gap-2 overflow-visible"
-          role="button"
-          tabIndex={0}
-          aria-expanded={!props.collapsed}
-          onClick={props.onToggle}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" && event.key !== " ") return
-            event.preventDefault()
-            props.onToggle()
-          }}
-        >
+        <div class="pl-3 pr-2 py-2 flex items-center gap-2 overflow-visible">
+          <button
+            type="button"
+            data-action="session-todo-toggle"
+            aria-expanded={!props.collapsed}
+            onClick={props.onToggle}
+            class="flex min-h-6 min-w-0 flex-1 items-center gap-2 overflow-visible text-left"
+          >
           <span
             class="text-14-regular text-text-strong cursor-default inline-flex items-baseline shrink-0 overflow-visible"
             aria-label={label()}
@@ -138,9 +134,9 @@ export function SessionTodoDock(props: {
               }
             </Index>
           </span>
-          <div
+          <span
             data-slot="session-todo-preview"
-            class="ml-1 min-w-0 overflow-hidden"
+            class="ml-1 block min-w-0 overflow-hidden"
             style={{
               flex: "1 1 auto",
               "max-width": "100%",
@@ -157,8 +153,9 @@ export function SessionTodoDock(props: {
               growOnly
               truncate
             />
-          </div>
-          <div class="ml-auto">
+          </span>
+          </button>
+          <div class="ml-auto shrink-0">
             <IconButton
               data-action="session-todo-toggle-button"
               data-collapsed={props.collapsed ? "true" : "false"}
@@ -166,14 +163,7 @@ export function SessionTodoDock(props: {
               size="normal"
               variant="ghost"
               style={{ transform: `rotate(${turn() * 180}deg)` }}
-              onMouseDown={(event) => {
-                event.preventDefault()
-                event.stopPropagation()
-              }}
-              onClick={(event) => {
-                event.stopPropagation()
-                props.onToggle()
-              }}
+              onClick={props.onToggle}
               aria-label={props.collapsed ? props.expandLabel : props.collapseLabel}
             />
           </div>

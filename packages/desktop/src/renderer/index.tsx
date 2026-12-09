@@ -5,6 +5,7 @@ import {
   AppBaseProviders,
   AppInterface,
   handleNotificationClick,
+  type DockerDesktopResult,
   loadLocaleDict,
   normalizeLocale,
   type Locale,
@@ -20,7 +21,7 @@ import type { UpdaterState } from "@argos/app/updater"
 import * as Sentry from "@sentry/solid"
 import type { AsyncStorage } from "@solid-primitives/storage"
 import { MemoryRouter } from "@solidjs/router"
-import { createEffect, createMemo, createResource, createSignal, onCleanup, onMount, Show } from "solid-js"
+import { createEffect, createMemo, createResource, createSignal, on, onCleanup, onMount, Show } from "solid-js"
 import { render } from "solid-js/web"
 import pkg from "../../package.json"
 import { WSL_MULTI_SERVER_MANAGEMENT_ENABLED } from "../shared/feature-flags"
@@ -39,22 +40,78 @@ function RuntimeCapabilityNotice(props: {
   reason: string
   onRetry?: () => void | Promise<void>
   onRestart?: () => void | Promise<void>
+  onInstallDocker?: () => Promise<DockerDesktopResult | null>
+  onStartDocker?: () => Promise<DockerDesktopResult | null>
 }) {
   const language = useLanguage()
+  const [busy, setBusy] = createSignal<string | null>(null)
+  const [dockerError, setDockerError] = createSignal<string | null>(null)
+  const run = async (action: string, task: () => Promise<DockerDesktopResult | null>) => {
+    if (busy()) return
+    setBusy(action)
+    setDockerError(null)
+    try {
+      const result = await task()
+      if (result?.error) {
+        setDockerError(result.error)
+        return
+      }
+      await props.onRetry?.()
+    } catch (error) {
+      setDockerError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(null)
+    }
+  }
   return (
     <div role="status" class="mx-4 mt-3 rounded-md border border-icon-warning-base/40 bg-bg-surface px-4 py-3">
       <div class="text-13-medium text-icon-warning-base">{language.t("runtime.webAudit.disabled")}</div>
       <div class="mt-1 text-12-regular text-text-weak whitespace-pre-wrap break-words">{props.reason}</div>
-      <div class="mt-3 flex items-center gap-3">
+      <div class="mt-3 flex flex-wrap items-center gap-3">
         <Show when={props.onRetry}>
-          <Button size="normal" variant="secondary" onClick={() => void props.onRetry?.()}>
-            {language.t("wsl.onboarding.refresh")}
+          <Button
+            size="normal"
+            variant="secondary"
+            disabled={busy() !== null}
+            aria-busy={busy() === "check"}
+            onClick={() =>
+              void run("check", async () => {
+                await props.onRetry?.()
+                return null
+              })
+            }
+          >
+            {busy() === "check" ? language.t("runtime.docker.checking") : language.t("runtime.docker.checkNow")}
           </Button>
         </Show>
-        <Button size="normal" variant="ghost" onClick={() => void props.onRestart?.()}>
-          {language.t("error.page.action.restart")}
+        <Show when={props.onStartDocker}>
+          <Button
+            size="normal"
+            variant="secondary"
+            disabled={busy() !== null}
+            onClick={() => void run("start", () => props.onStartDocker?.() ?? Promise.resolve(null))}
+          >
+            {language.t("runtime.docker.start")}
+          </Button>
+        </Show>
+        <Show when={props.onInstallDocker}>
+          <Button
+            size="normal"
+            variant="secondary"
+            disabled={busy() !== null}
+            aria-busy={busy() === "install"}
+            onClick={() => void run("install", () => props.onInstallDocker?.() ?? Promise.resolve(null))}
+          >
+            {busy() === "install" ? language.t("runtime.docker.installing") : language.t("runtime.docker.install")}
+          </Button>
+        </Show>
+        <Button size="normal" variant="ghost" disabled={busy() !== null} onClick={() => void props.onRestart?.()}>
+          {language.t("app.server.restartArgos")}
         </Button>
       </div>
+      <Show when={dockerError()}>
+        {(message) => <div class="mt-2 text-12-regular text-text-weak break-words">{message()}</div>}
+      </Show>
     </div>
   )
 }
@@ -247,12 +304,7 @@ const createPlatform = (): Platform => {
     recordFatalRendererError: (error) => window.api.recordFatalRendererError(error),
 
     restart: async () => {
-      await window.api.killSidecar().catch(() => undefined)
-      if (import.meta.env.DEV) {
-        window.location.reload()
-      } else {
-        window.api.relaunch()
-      }
+      window.api.relaunch()
     },
 
     notify: async (title, description, href) => {
@@ -289,6 +341,10 @@ const createPlatform = (): Platform => {
     wslSetup: wslSetupApi,
 
     refreshRuntimeTools: () => window.api.refreshRuntimeTools(),
+
+    startDockerDesktop: () => window.api.startDockerDesktop(),
+
+    installDockerDesktop: () => window.api.installDockerDesktop(),
 
     getDisplayBackend: async () => {
       return window.api.getDisplayBackend().catch(() => null)
@@ -387,6 +443,30 @@ render(() => {
       const tools = await platform.refreshRuntimeTools?.().catch(() => null)
       if (tools) setRuntimeTools(tools)
     }
+    createEffect(
+      on(
+        () => webAuditRuntime()?.reason,
+        (reason) => {
+          if (!reason || !platform.refreshRuntimeTools) return
+          let stopped = false
+          let delay = 5_000
+          let timer: ReturnType<typeof setTimeout> | undefined
+          const tick = () => {
+            if (stopped) return
+            void retryRuntime().finally(() => {
+              if (stopped) return
+              delay = Math.min(delay * 1.5, 30_000)
+              timer = setTimeout(tick, delay)
+            })
+          }
+          timer = setTimeout(tick, delay)
+          onCleanup(() => {
+            stopped = true
+            if (timer) clearTimeout(timer)
+          })
+        },
+      ),
+    )
     const splash = (
       <div class="h-dvh w-screen flex flex-col items-center justify-center bg-background-base">
         <ThinkingOrb state="listening" size={64} />
@@ -432,6 +512,16 @@ render(() => {
                     reason={runtime().reason ?? ""}
                     onRetry={platform.refreshRuntimeTools ? retryRuntime : undefined}
                     onRestart={platform.restart}
+                    onStartDocker={
+                      platform.os === "windows" && platform.startDockerDesktop
+                        ? () => platform.startDockerDesktop!()
+                        : undefined
+                    }
+                    onInstallDocker={
+                      platform.os === "windows" && platform.installDockerDesktop
+                        ? () => platform.installDockerDesktop!()
+                        : undefined
+                    }
                   />
                 )}
               </Show>

@@ -5,7 +5,7 @@ const src = await Bun.file(new URL("../public/argos-theme-preload.js", import.me
 const run = () => Function(src)()
 
 beforeEach(() => {
-  document.head.innerHTML = ""
+  document.head.replaceChildren()
   document.documentElement.removeAttribute("data-color-scheme")
   localStorage.clear()
   Object.defineProperty(window, "matchMedia", {
@@ -55,7 +55,10 @@ describe("theme preload", () => {
   })
 
   test("sets theme-color meta to match mode", () => {
-    document.head.innerHTML = '<meta name="theme-color" content="#0A0F0C" />'
+    const meta = document.createElement("meta")
+    meta.name = "theme-color"
+    meta.setAttribute("content", "sentinel")
+    document.head.appendChild(meta)
 
     localStorage.setItem("argos-color-scheme", "light")
     run()

@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--text-primary);
   user-select: none;
   outline: none;
@@ -20,9 +20,9 @@
 }
 
 [data-component="icon-button"][data-size="small"] {
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
 }
 
 [data-component="icon-button"][data-size="normal"] {

@@ -646,6 +646,7 @@ export default function Page() {
 
     return (
       <Select
+        aria-label={label(store.changes)}
         options={changesOptions()}
         current={store.changes}
         label={label}
@@ -1393,10 +1394,10 @@ export default function Page() {
           </Show>
 
           <div
-            id="main-content"
+            id="session-content"
             classList={{
               "@container relative shrink-0 flex flex-col min-h-0 h-full flex-1 md:flex-none": true,
-              "bg-bg-surface border border-border-weaker-base/80 rounded-[4px] shadow-xs overflow-hidden": !!params.id && isDesktop(),
+              "bg-bg-surface border border-border-weaker-base/80 rounded-sm shadow-xs overflow-hidden": !!params.id && isDesktop(),
               "bg-bg-base": !params.id || !isDesktop(),
               "duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none":
                 !size.active() && !ui.reviewSnap,
@@ -1456,7 +1457,7 @@ export default function Page() {
                 </div>
                 <button
                   type="button"
-                  class="shrink-0 rounded bg-accent px-3 py-1.5 text-12-medium text-accent-contrast hover:bg-accent/90 disabled:opacity-60"
+                  class="shrink-0 rounded bg-accent px-3 py-1.5 text-12-medium text-accent-fg hover:bg-accent/90 disabled:opacity-60"
                   disabled={ui.resumeRunning || ui.resumeAcknowledgedRunID !== interruptedRun()?.id}
                   onClick={() => void resumeInterruptedRun()}
                 >

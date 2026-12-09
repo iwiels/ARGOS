@@ -212,6 +212,7 @@ export function TrafficPanel(props: { sessionId: string }) {
               size="small"
               icon="refresh"
               title={language.t("traffic.refresh")}
+              aria-label={language.t("traffic.refresh")}
               onClick={() => void refetch()}
             />
           </div>
@@ -221,6 +222,7 @@ export function TrafficPanel(props: { sessionId: string }) {
               value={state.draft.host}
               onInput={(event) => setState("draft", "host", event.currentTarget.value)}
               placeholder={language.t("traffic.filters.host")}
+              aria-label={language.t("traffic.filters.host")}
               class="min-w-0 flex-1 rounded-sm border border-border-weaker-base bg-bg-base px-2 py-1 font-mono text-10-regular text-text-primary placeholder:text-text-tertiary"
             />
             <input
@@ -228,6 +230,7 @@ export function TrafficPanel(props: { sessionId: string }) {
               value={state.draft.method}
               onInput={(event) => setState("draft", "method", event.currentTarget.value)}
               placeholder={language.t("traffic.filters.method")}
+              aria-label={language.t("traffic.filters.method")}
               class="w-20 rounded-sm border border-border-weaker-base bg-bg-base px-2 py-1 font-mono text-10-regular text-text-primary placeholder:text-text-tertiary"
             />
             <input
@@ -235,6 +238,7 @@ export function TrafficPanel(props: { sessionId: string }) {
               value={state.draft.status}
               onInput={(event) => setState("draft", "status", event.currentTarget.value)}
               placeholder={language.t("traffic.filters.status")}
+              aria-label={language.t("traffic.filters.status")}
               class="w-20 rounded-sm border border-border-weaker-base bg-bg-base px-2 py-1 font-mono text-10-regular text-text-primary placeholder:text-text-tertiary"
             />
             <input
@@ -242,6 +246,7 @@ export function TrafficPanel(props: { sessionId: string }) {
               value={state.draft.tool}
               onInput={(event) => setState("draft", "tool", event.currentTarget.value)}
               placeholder={language.t("traffic.filters.tool")}
+              aria-label={language.t("traffic.filters.tool")}
               class="w-28 rounded-sm border border-border-weaker-base bg-bg-base px-2 py-1 font-mono text-10-regular text-text-primary placeholder:text-text-tertiary"
             />
           </div>
@@ -389,6 +394,7 @@ export function TrafficPanel(props: { sessionId: string }) {
 
                 <PanelSection label={language.t("traffic.diff.title")}>
                   <select
+                    aria-label={language.t("traffic.diff.title")}
                     value={state.compareID}
                     onChange={(event) => setState("compareID", event.currentTarget.value)}
                     class="w-full rounded-sm border border-border-weaker-base bg-bg-base px-2 py-1 font-mono text-10-regular text-text-primary"

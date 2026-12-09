@@ -1216,6 +1216,24 @@ func TestAuditRunCorrelateKeepsSameParameterInDistinctTargets(t *testing.T) {
 	}
 }
 
+func TestShortTargetTrimsTruncationEdges(t *testing.T) {
+	cases := map[string]string{
+		"https://reservafisi.org.pe":                   "https---reservafisi.org",
+		"https://reservafisi.org.pexxx":                "https---reservafisi.org",
+		"reservafisi.org.pe":                           "reservafisi.org.pe",
+		"https://api.audit.example.org":                "https---api.audit.exampl",
+		"a-very-long-target-name.example.com/path?x=1": "a-very-long-target-name",
+	}
+	for input, want := range cases {
+		if got := shortTarget(input); got != want {
+			t.Errorf("shortTarget(%q) = %q, want %q", input, got, want)
+		}
+		if got := shortTarget(input); strings.HasSuffix(got, ".") || strings.HasSuffix(got, "-") {
+			t.Errorf("shortTarget(%q) = %q ends with truncation edge", input, got)
+		}
+	}
+}
+
 func TestAuditRunStartPersistsAuthorizationRecord(t *testing.T) {
 	memDir := t.TempDir()
 	call := newProductionServer(t, memDir)

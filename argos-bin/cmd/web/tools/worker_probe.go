@@ -37,10 +37,14 @@ func workerProbeToolHandler(name string) mcp.ToolHandler {
 		if err != nil {
 			return nil, &mcp.ErrorObj{Code: -32603, Message: "cannot encode the controller-bound worker request"}
 		}
+		maxOut := maxCapturedOutput
+		if name == "web.artifact" {
+			maxOut = 12 << 20
+		}
 		runResult := run(toolContext(call), "/usr/local/bin/argos-worker-probe", runOptions{
 			Stdin:   string(payload),
 			Timeout: 300 * time.Second,
-			MaxOut:  maxCapturedOutput,
+			MaxOut:  maxOut,
 		})
 		if runResult.TimedOut {
 			return nil, &mcp.ErrorObj{Code: -32002, Message: "isolated web probe worker timed out; the probe is incomplete"}

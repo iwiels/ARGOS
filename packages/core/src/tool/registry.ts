@@ -66,12 +66,18 @@ const registryLayer = Layer.effect(
       // Parada de emergencia: una sesión abortada no ejecuta más tools.
       if (yield* killSwitch.isAborted(input.sessionID)) {
         const reason = yield* killSwitch.reason(input.sessionID)
-        return {
-          result: {
-            type: "error" as const,
-            value: `SESSION ABORTED: ${reason ?? "aborted by operator"}`,
-          },
+        const startsNewEngagement =
+          EngagementBudget.isAuditRunStartTool(input.call.name) && reason?.startsWith("budget exceeded: wall-clock")
+        if (!startsNewEngagement) {
+          return {
+            result: {
+              type: "error" as const,
+              value: `SESSION ABORTED: ${reason ?? "aborted by operator"}`,
+            },
+          }
         }
+        yield* budget.reset(input.sessionID)
+        yield* killSwitch.clear(input.sessionID)
       }
       // Techo de consumo del engagement: si se excede, el error tipado corta la
       // ejecución en lugar de dejar que la tool dispare contra el target.

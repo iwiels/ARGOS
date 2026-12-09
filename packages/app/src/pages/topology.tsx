@@ -177,7 +177,7 @@ export default function TopologyPage() {
                   value={store.search}
                   onInput={(e) => setStore("search", (e.target as HTMLInputElement).value)}
                   placeholder={language.t("topology.page.searchPlaceholder")}
-                  class="w-full h-8 rounded-md border border-border-weaker-base bg-bg-surface pl-8 pr-2 text-xs text-text-primary placeholder:text-text-secondary outline-none focus:border-border-strong transition-colors"
+                  class="w-full h-8 rounded-md border border-border-weaker-base bg-bg-surface pl-8 pr-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-strong transition-colors"
                   aria-label={language.t("topology.page.searchAriaLabel")}
                 />
               </div>
@@ -190,12 +190,15 @@ export default function TopologyPage() {
                   const isSelected = selectedEntry()?.sessionId === entry.sessionId
                   const riskyCount = countRiskyDevices(entry.snapshot)
                   return (
+                    <div
+                      class={`flex items-stretch border-b border-border-weaker-base ${
+                        isSelected ? "bg-bg-elevated" : ""
+                      }`}
+                    >
                     <button
                       type="button"
                       onClick={() => setStore("selectedSession", entry.sessionId)}
-                      class={`w-full text-left px-3 py-2.5 border-b border-border-weaker-base transition-colors hover:bg-bg-surface ${
-                        isSelected ? "bg-bg-elevated" : ""
-                      }`}
+                      class="min-w-0 flex-1 text-left px-3 py-2.5 transition-colors hover:bg-bg-surface"
                       aria-current={isSelected ? "true" : undefined}
                     >
                       <div class="flex items-center justify-between gap-2">
@@ -204,9 +207,12 @@ export default function TopologyPage() {
                         </span>
                         <Show when={riskyCount > 0}>
                           <span
-                            class="size-2 rounded-full bg-severity-bg-critical shrink-0"
+                            class="size-2 rounded-full bg-severity-fg-critical shrink-0"
                             title={language.t(riskyCount === 1 ? "topology.page.riskyCount.one" : "topology.page.riskyCount.other", { count: riskyCount })}
                           />
+                          <span class="sr-only">
+                            {language.t(riskyCount === 1 ? "topology.page.riskyCount.one" : "topology.page.riskyCount.other", { count: riskyCount })}
+                          </span>
                         </Show>
                       </div>
                       <div class="flex items-center gap-2 mt-0.5">
@@ -217,16 +223,16 @@ export default function TopologyPage() {
                         <span class="text-xs text-text-secondary font-mono tabular-nums">
                           {language.t("topology.page.devicesShort", { count: entry.snapshot.devices.length })}
                         </span>
-                        <A
-                          href={`/${targetDir()}/session/${entry.sessionId}`}
-                          class="ml-auto text-xs text-text-secondary hover:text-text-primary shrink-0"
-                          onClick={(e) => e.stopPropagation()}
-                          aria-label={language.t("topology.page.goToSession")}
-                        >
-                          <Icon name="chevron-right" size="small" class="size-3" />
-                        </A>
                       </div>
                     </button>
+                    <A
+                      href={`/${targetDir()}/session/${entry.sessionId}`}
+                      class="flex shrink-0 items-center pr-3 text-text-secondary hover:text-text-primary"
+                      aria-label={language.t("topology.page.goToSession")}
+                    >
+                      <Icon name="chevron-right" size="small" class="size-3" />
+                    </A>
+                    </div>
                   )
                 }}
               </For>

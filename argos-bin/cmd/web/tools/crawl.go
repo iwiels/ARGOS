@@ -3,6 +3,7 @@ package tools
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/iwiels/ARGOS/argos-bin/internal/mcp"
@@ -35,6 +36,9 @@ func RegisterCrawl(s *mcp.Server, env *Env) {
 			if err := json.Unmarshal(params, &input); err != nil {
 				return nil, invalidParams(err)
 			}
+			if input.Headless && !env.BrowserWorkerAvailable {
+				return nil, &mcp.ErrorObj{Code: -32002, Message: "web.crawl headless unavailable: the packaged Chromium worker failed its preflight (browserAvailable=false); rerun with headless=false or rebuild the worker"}
+			}
 			target, e := validateWebTargetWithToolContext(env, ctx, input.Target)
 			if e != nil {
 				return nil, e
@@ -61,7 +65,17 @@ func RegisterCrawl(s *mcp.Server, env *Env) {
 
 			res := baseResult("web.crawl", target, r)
 			res["endpoints"] = endpoints
-			res["summary"] = fmt.Sprintf("%d endpoints descubiertos", len(endpoints))
+			summary := fmt.Sprintf("%d endpoints descubiertos", len(endpoints))
+			if len(endpoints) == 0 && r.ExitCode == 0 && !r.TimedOut {
+				if tail := strings.TrimSpace(r.Stderr); tail != "" {
+					if len(tail) > 500 {
+						tail = tail[len(tail)-500:]
+					}
+					res["inconclusive"] = true
+					summary = fmt.Sprintf("INCONCLUSIVE (0 endpoints; el motor reportó: %s)", tail)
+				}
+			}
+			res["summary"] = markInconclusive(res, r, summary)
 			if installed {
 				res["installed"] = "katana " + env.Spec("katana").Version
 			}

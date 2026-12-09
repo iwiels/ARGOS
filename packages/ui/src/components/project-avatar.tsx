@@ -64,7 +64,7 @@ export function ProjectAvatar(props: ProjectAvatarProps) {
         data-loading={split.loading ? "" : undefined}
       >
         <Show when={src} fallback={first(split.fallback)}>
-          {(value) => <img src={value()} draggable={false} data-slot="project-avatar-image" />}
+          {(value) => <img src={value()} alt="" draggable={false} data-slot="project-avatar-image" />}
         </Show>
         <Show when={split.loading}>
           <span data-slot="project-avatar-loader" aria-hidden="true" />

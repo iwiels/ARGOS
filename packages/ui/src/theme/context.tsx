@@ -11,14 +11,6 @@ const STORAGE_KEYS = {
   COLOR_SCHEME: "argos-color-scheme",
 } as const
 
-// Valores únicos del theme-color meta. El preload (argos-theme-preload.js)
-// hardcodea estos mismos valores por ser un script standalone anti-FOUC.
-// Deben coincidir con --bg-base de theme.css (dark: #030712 / light: #fafafa).
-const THEME_COLOR = {
-  DARK: "#121212",
-  LIGHT: "#fafafa",
-} as const
-
 function getSystemMode(): "light" | "dark" {
   if (typeof window !== "object") return "light"
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
@@ -29,7 +21,8 @@ function applyMode(mode: "light" | "dark") {
   document.documentElement.classList.toggle("dark", mode === "dark")
   document.documentElement.classList.toggle("light", mode === "light")
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute("content", mode === "dark" ? THEME_COLOR.DARK : THEME_COLOR.LIGHT)
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg-base").trim()
+  if (meta && bg) meta.setAttribute("content", bg)
 }
 
 function read(key: string) {

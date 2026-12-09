@@ -21,7 +21,7 @@ function pick(mod: Record<string, unknown>, name?: string) {
     return (
       <div data-component="storybook-missing">
         <div>Missing component export.</div>
-        <div style="opacity:0.7;font-size:12px">Exports: {Object.keys(mod).join(", ") || "(none)"}</div>
+        <div style="opacity:0.7;font-size:var(--font-size-sm)">Exports: {Object.keys(mod).join(", ") || "(none)"}</div>
       </div>
     )
   }

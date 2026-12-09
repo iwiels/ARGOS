@@ -84,7 +84,14 @@ describe("createOpenSessionFileTab", () => {
 
 describe("focusTerminalById", () => {
   test("focuses textarea when present", () => {
-    document.body.innerHTML = `<div id="terminal-wrapper-one"><div data-component="terminal"><textarea></textarea></div></div>`
+    document.body.replaceChildren()
+    const wrapper = document.createElement("div")
+    wrapper.id = "terminal-wrapper-one"
+    const terminal = document.createElement("div")
+    terminal.dataset.component = "terminal"
+    terminal.appendChild(document.createElement("textarea"))
+    wrapper.appendChild(terminal)
+    document.body.appendChild(wrapper)
 
     const focused = focusTerminalById("one")
 
@@ -93,7 +100,14 @@ describe("focusTerminalById", () => {
   })
 
   test("falls back to terminal element focus", () => {
-    document.body.innerHTML = `<div id="terminal-wrapper-two"><div data-component="terminal" tabindex="0"></div></div>`
+    document.body.replaceChildren()
+    const wrapper = document.createElement("div")
+    wrapper.id = "terminal-wrapper-two"
+    const fallback = document.createElement("div")
+    fallback.dataset.component = "terminal"
+    fallback.tabIndex = 0
+    wrapper.appendChild(fallback)
+    document.body.appendChild(wrapper)
     const terminal = document.querySelector('[data-component="terminal"]') as HTMLElement
     let pointerDown = false
     terminal.addEventListener("pointerdown", () => {

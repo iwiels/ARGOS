@@ -497,7 +497,7 @@ function renderViewer<I extends RenderTarget>(opts: {
   if (reset) opts.current?.cleanUp()
   const next = reset || !opts.current ? opts.create() : opts.current
   if (reset || !opts.current) {
-    opts.viewer.container.innerHTML = ""
+    opts.viewer.container.replaceChildren()
     opts.assign(next)
   } else {
     opts.update?.(next)

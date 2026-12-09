@@ -125,7 +125,7 @@ export function SortableTerminalTab(props: { terminal: LocalPTY; onClose?: () =>
           onContextMenu={menu}
           class="!shadow-none"
           classes={{
-            button: "border-0 outline-none focus-visible:bg-overlay-hover focus-visible:outline-none !shadow-none !ring-0",
+            button: "border-0 focus-visible:bg-overlay-hover",
           }}
         >
           <span onDblClick={edit} classList={{ invisible: store.editing }}>
@@ -142,7 +142,8 @@ export function SortableTerminalTab(props: { terminal: LocalPTY; onClose?: () =>
               onBlur={save}
               onKeyDown={keydown}
               onMouseDown={(e) => e.stopPropagation()}
-              class="bg-transparent border-none outline-none text-sm min-w-0 flex-1"
+              class="bg-transparent border-none text-sm min-w-0 flex-1"
+              aria-label={label()}
             />
           </div>
         </Show>

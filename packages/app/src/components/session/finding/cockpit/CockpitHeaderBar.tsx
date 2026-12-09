@@ -60,7 +60,7 @@ export function CockpitHeaderBar(props: {
         {/* Acciones principales y filtros */}
         <div class="flex flex-wrap items-center gap-2">
           {/* Botones de filtro de severidad */}
-          <div class="hidden md:flex items-center gap-1 border border-border-weaker-base rounded-sm p-0.5 bg-bg-base/50">
+          <div class="flex flex-wrap items-center gap-1 border border-border-weaker-base rounded-sm p-0.5 bg-bg-base/50">
             <For each={SEVERITY_BUTTONS}>
               {(btn) => {
                 const isActive = () => props.activeSeverity === btn.key
@@ -68,6 +68,7 @@ export function CockpitHeaderBar(props: {
                 return (
                   <button
                     type="button"
+                    aria-pressed={isActive()}
                     onClick={() => props.onSeverityChange(btn.key)}
                     class={`px-2 py-1 rounded-xs flex items-center gap-1.5 text-xs transition-colors ${
                       isActive()
@@ -88,6 +89,7 @@ export function CockpitHeaderBar(props: {
 
           <button
             type="button"
+            aria-pressed={props.strategistOpen}
             onClick={() => props.onToggleStrategist()}
             class={`px-2.5 py-1.5 rounded-sm border text-xs transition-colors ${
               props.strategistOpen
@@ -102,7 +104,7 @@ export function CockpitHeaderBar(props: {
           <button
             type="button"
             onClick={() => props.onExportSarif()}
-            class="hidden sm:block px-2.5 py-1.5 rounded-sm border border-border-weaker-base text-xs text-text-secondary hover:text-text-primary hover:border-border-strong bg-bg-surface transition-colors"
+            class="px-2.5 py-1.5 rounded-sm border border-border-weaker-base text-xs text-text-secondary hover:text-text-primary hover:border-border-strong bg-bg-surface transition-colors"
             title={"Copiar informe SARIF 2.1.0"}
           >
             {"SARIF"}
@@ -152,7 +154,7 @@ export function CockpitHeaderBar(props: {
           </button>
         </div>
 
-        <label class="hidden sm:flex items-center gap-2 pb-2.5 text-xs text-text-secondary cursor-pointer select-none">
+        <label class="flex flex-wrap items-center gap-2 pb-2.5 text-xs text-text-secondary cursor-pointer select-none">
           <input
             type="checkbox"
             checked={props.hideUnpersisted}

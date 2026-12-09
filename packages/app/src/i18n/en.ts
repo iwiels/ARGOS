@@ -337,6 +337,11 @@ export const dict = {
 
   "app.server.unreachable": "Could not reach {{server}}",
   "app.server.retrying": "Retrying automatically...",
+  "app.server.unreachableHint": "We'll keep checking automatically. If it doesn't come back, restart Argos or export the logs for support.",
+  "app.server.retryNow": "Retry now",
+  "app.skipToContent": "Skip to content",
+  "app.server.restartArgos": "Restart Argos",
+  "app.server.exportLogs": "Export logs",
   "app.server.otherServers": "Other servers",
 
   "dialog.server.title": "Servers",
@@ -418,6 +423,11 @@ export const dict = {
   "wsl.onboarding.dockerRequired":
     "Docker Engine is required for isolated audits. Install it manually in the selected distro; Argos will not install system packages or start a privileged daemon automatically.",
   "runtime.webAudit.disabled": "Web audits are disabled in this Linux runtime",
+  "runtime.docker.checkNow": "Check now",
+  "runtime.docker.checking": "Checking Docker… this can take up to a minute",
+  "runtime.docker.install": "Install Docker Desktop",
+  "runtime.docker.installing": "Installing Docker Desktop… accept the Windows prompt",
+  "runtime.docker.start": "Start Docker Desktop",
   "wsl.onboarding.openTerminal": "Open terminal",
   "wsl.onboarding.path": "Path: {{path}}",
   "wsl.onboarding.notFound": "not found",
@@ -1006,6 +1016,7 @@ export const dict = {
   "sidebar.session.menu": "Session options",
   "sidebar.session.rename": "Rename",
   "sidebar.session.pin": "Pin to top",
+  "sidebar.session.pinned": "Pinned",
   "sidebar.session.unpin": "Unpin",
   "sidebar.sections.expand": "Expand section",
   "sidebar.search.all.placeholder": "Search across all scopes…",

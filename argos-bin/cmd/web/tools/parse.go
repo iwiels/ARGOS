@@ -323,6 +323,8 @@ type ffufResult struct {
 	Input  map[string]string `json:"input"`
 	Status int               `json:"status"`
 	Length int               `json:"length"`
+	Words  int               `json:"words"`
+	Lines  int               `json:"lines"`
 	URL    string            `json:"url"`
 }
 

@@ -6,7 +6,7 @@ import { app, BrowserWindow, Notification, clipboard, dialog, ipcMain, safeStora
 import type { IpcMainEvent, IpcMainInvokeEvent } from "electron"
 import type { DesktopMenuAction } from "@argos/app/desktop-menu"
 
-import type { FatalRendererError, ServerReadyData, TitlebarTheme } from "../preload/types"
+import type { DockerDesktopResult, FatalRendererError, ServerReadyData, TitlebarTheme } from "../preload/types"
 import { runDesktopMenuAction } from "./desktop-menu-actions"
 import { assertAttachmentBudget, createPickedFileAuthorizations } from "./attachment-picker"
 import { isSafeExternalUrl } from "./safe-external-url"
@@ -100,6 +100,8 @@ type Deps = {
   relaunch: () => void
   awaitInitialization: () => Promise<ServerReadyData>
   refreshRuntimeTools: () => Promise<NonNullable<ServerReadyData["tools"]> | null>
+  startDockerDesktop: () => Promise<DockerDesktopResult>
+  installDockerDesktop: () => Promise<DockerDesktopResult>
   consumeInitialDeepLinks: () => Promise<string[]> | string[]
   getDefaultServerUrl: () => Promise<string | null> | string | null
   setDefaultServerUrl: (url: string | null) => Promise<void> | void
@@ -121,6 +123,8 @@ export function registerIpcHandlers(deps: Deps) {
   ipcMain.handle("kill-sidecar", () => deps.killSidecar())
   ipcMain.handle("await-initialization", () => deps.awaitInitialization())
   ipcMain.handle("refresh-runtime-tools", () => deps.refreshRuntimeTools())
+  ipcMain.handle("start-docker-desktop", () => deps.startDockerDesktop())
+  ipcMain.handle("install-docker-desktop", () => deps.installDockerDesktop())
   ipcMain.handle("consume-initial-deep-links", () => deps.consumeInitialDeepLinks())
   ipcMain.handle("get-default-server-url", () => deps.getDefaultServerUrl())
   ipcMain.handle("set-default-server-url", (_event: IpcMainInvokeEvent, url: string | null) =>

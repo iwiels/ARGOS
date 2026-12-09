@@ -360,7 +360,7 @@ export function SessionSidePanel(props: {
         aria-label={language.t("session.panel.reviewAndFiles")}
         aria-hidden={!open()}
         inert={!open()}
-        class="relative min-w-[280px] h-full flex shrink-0 overflow-hidden bg-bg-surface border border-border-weaker-base/80 rounded-[4px] shadow-xs"
+        class="relative min-w-[280px] h-full flex shrink-0 overflow-hidden bg-bg-surface border border-border-weaker-base/80 rounded-sm shadow-xs"
         classList={{
           "pointer-events-none": !open(),
           "absolute right-0 top-0 z-20 max-w-full !min-w-0 shadow-lg": open() && props.compact(),

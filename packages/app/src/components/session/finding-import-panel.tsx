@@ -126,7 +126,7 @@ export function FindingImportPanel(props: { sessionID: string; onImported: () =>
           <label class="grid min-w-0 gap-1.5 text-xs text-text-secondary">
             <span>{language.t("findings.import.format")}</span>
             <select
-              class="h-8 rounded-sm border border-border-weaker-base bg-bg-base px-2 text-xs text-text-primary outline-none focus:border-border-strong"
+              class="h-8 rounded-sm border border-border-weaker-base bg-bg-base px-2 text-xs text-text-primary focus:border-border-strong"
               value={state.format}
               onChange={(event) => {
                 clearPreview()

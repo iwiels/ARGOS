@@ -16,10 +16,11 @@ export interface ButtonProps
  * via `data-variant`, with no silent remapping.
  */
 export function Button(props: ButtonProps) {
-  const [split, rest] = splitProps(props, ["variant", "size", "icon", "class", "classList"])
+  const [split, rest] = splitProps(props, ["variant", "size", "icon", "class", "classList", "type"])
   return (
     <Kobalte
       {...rest}
+      type={split.type ?? "button"}
       data-component="button"
       data-size={split.size || "normal"}
       data-variant={split.variant || "secondary"}

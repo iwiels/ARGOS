@@ -16,6 +16,7 @@ import {
   createEffect,
   createMemo,
   createResource,
+  createSignal,
   ErrorBoundary,
   For,
   type JSX,
@@ -38,6 +39,7 @@ import { LayoutProvider } from "@/context/layout"
 import { ModelsProvider } from "@/context/models"
 import { NotificationProvider } from "@/context/notification"
 import { PermissionProvider } from "@/context/permission"
+import { usePlatform } from "@/context/platform"
 import { PromptProvider } from "@/context/prompt"
 import { ServerConnection, ServerProvider, serverName, useServer } from "@/context/server"
 import { SettingsProvider } from "@/context/settings"
@@ -247,6 +249,7 @@ function ServerContextProviders(props: ParentProps) {
 }
 
 function ConnectionGate(props: ParentProps<{ disableHealthCheck?: boolean }>) {
+  const language = useLanguage()
   const server = useServer()
   const checkServerHealth = useCheckServerHealth()
 
@@ -284,6 +287,9 @@ function ConnectionGate(props: ParentProps<{ disableHealthCheck?: boolean }>) {
       fallback={
         <main class="h-dvh w-screen flex flex-col items-center justify-center bg-bg-base">
           <ThinkingOrb state="listening" size={64} />
+          <span class="sr-only" role="status">
+            {language.t("common.loading")}
+          </span>
         </main>
       }
     >
@@ -310,11 +316,24 @@ function ConnectionGate(props: ParentProps<{ disableHealthCheck?: boolean }>) {
 
 function ConnectionError(props: { onRetry?: () => void; onServerSelected?: (key: ServerConnection.Key) => void }) {
   const language = useLanguage()
+  const platform = usePlatform()
   const server = useServer()
+  const [exporting, setExporting] = createSignal(false)
   const others = () => server.list.filter((s) => ServerConnection.key(s) !== server.key)
   const name = createMemo(() => server.name || server.key)
   const serverToken = "\u0000server\u0000"
   const unreachable = createMemo(() => language.t("app.server.unreachable", { server: serverToken }).split(serverToken))
+  const exportLogs = async () => {
+    if (!platform.exportDebugLogs || exporting()) return
+    setExporting(true)
+    try {
+      await platform.exportDebugLogs()
+    } catch {
+      // The export itself reports failures through the platform; keep the screen usable.
+    } finally {
+      setExporting(false)
+    }
+  }
 
   createEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout>
@@ -340,16 +359,43 @@ function ConnectionError(props: { onRetry?: () => void; onServerSelected?: (key:
 
   return (
     <main class="h-dvh w-screen flex flex-col items-center justify-center bg-bg-base gap-6 p-6">
-      <div class="flex flex-col items-center max-w-md text-center">
-        <div class="mb-4">
+      <div role="alert" class="flex flex-col items-center max-w-md text-center">
+        <div class="mb-4" aria-hidden="true">
           <ThinkingOrb state="listening" size={48} />
         </div>
-        <p class="text-14-regular text-text-base">
+        <h1 tabindex="-1" ref={(el) => el.focus()} class="text-14-regular text-text-base outline-none">
           {unreachable()[0]}
           <span class="text-text-strong font-medium">{name()}</span>
           {unreachable()[1]}
-        </p>
+        </h1>
         <p class="mt-1 text-12-regular text-text-weak">{language.t("app.server.retrying")}</p>
+        <p class="mt-2 text-12-regular text-text-weak">{language.t("app.server.unreachableHint")}</p>
+      </div>
+      <div class="flex flex-col gap-2 w-full max-w-sm">
+        <button
+          type="button"
+          class="flex min-h-11 items-center gap-3 w-full px-3 py-2 rounded-md border border-border-base text-left text-text-base hover:bg-bg-elevated transition-colors"
+          onClick={() => props.onRetry?.()}
+        >
+          <span class="text-14-regular">{language.t("app.server.retryNow")}</span>
+        </button>
+        <button
+          type="button"
+          class="flex min-h-11 items-center gap-3 w-full px-3 py-2 rounded-md border border-border-base text-left text-text-base hover:bg-bg-elevated transition-colors"
+          onClick={() => void platform.restart()}
+        >
+          <span class="text-14-regular">{language.t("app.server.restartArgos")}</span>
+        </button>
+        <Show when={platform.exportDebugLogs}>
+          <button
+            type="button"
+            class="flex min-h-11 items-center gap-3 w-full px-3 py-2 rounded-md border border-border-base text-left text-text-base hover:bg-bg-elevated transition-colors disabled:opacity-50"
+            disabled={exporting()}
+            onClick={() => void exportLogs()}
+          >
+            <span class="text-14-regular">{language.t("app.server.exportLogs")}</span>
+          </button>
+        </Show>
       </div>
       <Show when={others().length > 0}>
         <div class="flex flex-col gap-2 w-full max-w-sm">
@@ -361,7 +407,7 @@ function ConnectionError(props: { onRetry?: () => void; onServerSelected?: (key:
                 return (
                   <button
                     type="button"
-                    class="flex items-center gap-3 w-full px-3 py-2 rounded-md hover:bg-bg-elevated transition-colors text-left"
+                    class="flex min-h-11 items-center gap-3 w-full px-3 py-2 rounded-md hover:bg-bg-elevated transition-colors text-left"
                     onClick={() => props.onServerSelected?.(key)}
                   >
                     <span class="text-14-regular text-text-strong truncate">{serverName(conn)}</span>

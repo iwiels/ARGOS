@@ -155,7 +155,7 @@ func RegisterFuzz(s *mcp.Server, env *Env) {
 			res["hits"] = hits
 			res["findings"] = findingsToMaps(fs)
 			res["truncated"] = truncated || hitsTruncated
-			res["summary"] = fmt.Sprintf("%d rutas encontradas; el fuzzing no confirma vulnerabilidades", len(hits))
+			res["summary"] = markInconclusive(res, r, fmt.Sprintf("%d rutas encontradas; el fuzzing no confirma vulnerabilidades", len(hits)))
 			debugToolOutput(res, r)
 			if installed {
 				res["installed"] = "ffuf " + env.Spec("ffuf").Version

@@ -88,7 +88,8 @@ function createIcon(path: string, slot: string) {
   svg.setAttribute("fill", "none")
   svg.setAttribute("viewBox", "0 0 20 20")
   svg.setAttribute("aria-hidden", "true")
-  svg.innerHTML = path
+  const range = document.createRange()
+  svg.appendChild(range.createContextualFragment(path))
   icon.appendChild(svg)
   return icon
 }
@@ -146,7 +147,7 @@ function ensureCodeWrapper(block: HTMLPreElement, labels: CopyLabels) {
   }
 }
 
-function markCodeLinks(root: HTMLDivElement) {
+function markCodeLinks(root: HTMLElement) {
   const codeNodes = Array.from(root.querySelectorAll(":not(pre) > code"))
   for (const code of codeNodes) {
     const href = codeUrl(code.textContent ?? "")
@@ -175,7 +176,7 @@ function markCodeLinks(root: HTMLDivElement) {
   }
 }
 
-function decorate(root: HTMLDivElement, labels: CopyLabels) {
+function decorate(root: HTMLElement, labels: CopyLabels) {
   const blocks = Array.from(root.querySelectorAll("pre"))
   for (const block of blocks) {
     ensureCodeWrapper(block, labels)
@@ -296,7 +297,7 @@ export function Markdown(
     if (isServer) return
 
     if (!content) {
-      container.innerHTML = ""
+      container.replaceChildren()
       return
     }
 
@@ -304,8 +305,7 @@ export function Markdown(
       copy: i18n.t("ui.message.copy"),
       copied: i18n.t("ui.message.copied"),
     }
-    const temp = document.createElement("div")
-    temp.innerHTML = content
+    const temp = new DOMParser().parseFromString(content, "text/html").body
     decorate(temp, labels)
 
     try {
@@ -326,7 +326,8 @@ export function Markdown(
         },
       })
     } catch {
-      container.innerHTML = temp.innerHTML
+      container.replaceChildren()
+      container.append(...Array.from(temp.childNodes).map((node) => node.cloneNode(true)))
     }
 
     if (!copyCleanup)

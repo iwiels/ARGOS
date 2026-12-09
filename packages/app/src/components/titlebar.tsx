@@ -306,10 +306,10 @@ function TitlebarV2Right(props: { state: TitlebarV2RightState }) {
 function TitlebarUpdateIconButton(props: { state: TitlebarUpdatePillState }) {
   const language = useLanguage()
   return (
-    <div class="relative isolate mr-3 size-5 shrink-0">
+    <div class="relative isolate mr-3 size-6 shrink-0">
       <button
         type="button"
-        class="group absolute right-0 top-0 z-10 flex h-5 w-5 items-center justify-end overflow-hidden rounded-full bg-icon-icon-accent/20 text-icon-icon-accent transition-[width,background-color] duration-150 ease-out hover:z-30 hover:w-17 hover:bg-[color-mix(in_srgb,var(--icon-icon-accent)_20%,var(--bg-base))] focus-visible:z-30 focus-visible:w-17 focus-visible:bg-[color-mix(in_srgb,var(--icon-icon-accent)_20%,var(--bg-base))] focus-visible:outline-none disabled:opacity-60 motion-reduce:transition-none"
+        class="group absolute right-0 top-0 z-10 flex h-6 w-6 items-center justify-end overflow-hidden rounded-full bg-icon-icon-accent/20 text-icon-icon-accent transition-[width,background-color] duration-150 ease-out hover:z-30 hover:w-17 hover:bg-[color-mix(in_srgb,var(--icon-icon-accent)_20%,var(--bg-base))] focus-visible:z-30 focus-visible:w-17 focus-visible:bg-[color-mix(in_srgb,var(--icon-icon-accent)_20%,var(--bg-base))] disabled:opacity-60 motion-reduce:transition-none"
         onClick={props.state.onInstall}
         disabled={props.state.installing}
         aria-busy={props.state.installing}
@@ -318,7 +318,7 @@ function TitlebarUpdateIconButton(props: { state: TitlebarUpdatePillState }) {
         <span class="shrink-0 ml-2 mr-px text-xs text-text-accent font-medium opacity-0 translate-x-2 motion-safe:transition-all duration-150 ease-out group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 motion-reduce:translate-x-0">
           {language.t("titlebar.update.label")}
         </span>
-        <span class="flex size-5 shrink-0 items-center justify-center">
+        <span class="flex size-6 shrink-0 items-center justify-center">
           <Show
             when={!props.state.installing}
             fallback={<span data-slot="titlebar-update-loader" aria-hidden="true" />}

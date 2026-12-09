@@ -116,7 +116,7 @@ const THRESHOLD: Record<Kind, number> = { text: 4.5, icon: 3.0, button: 4.5, sev
 
 const BACKGROUNDS = ["bg-base", "bg-surface", "bg-elevated", "surface-raised-base"]
 const TEXT = ["text-primary", "text-secondary", "text-tertiary", "text-link", "text-accent"]
-const ICONS = ["icon", "icon-muted", "icon-weak", "icon-strong", "icon-weaker", "icon-interactive-base", "icon-warning-base", "icon-base", "icon-weak-base"]
+const ICONS = ["icon", "icon-muted", "icon-weak", "icon-strong", "icon-weaker", "icon-interactive-base", "icon-warning-base", "icon-base", "icon-weak-base", "focus-ring"]
 const SEVERITIES = ["critical", "high", "medium", "low", "info"]
 const SYNTAX = ["syntax-comment", "syntax-string", "syntax-keyword", "syntax-property", "syntax-type", "syntax-constant", "syntax-variable", "syntax-operator", "syntax-primitive", "syntax-punctuation", "syntax-success", "syntax-warning", "syntax-critical", "syntax-info", "syntax-diff-add", "syntax-diff-delete"]
 const AVATAR_BGS = ["avatar-bg-gray", "avatar-bg-orange", "avatar-bg-yellow", "avatar-bg-cyan", "avatar-bg-green", "avatar-bg-red", "avatar-bg-pink", "avatar-bg-blue", "avatar-bg-purple"]

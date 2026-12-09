@@ -8,14 +8,18 @@ import { CommentsProvider } from "@/context/comments"
 import { PromptProvider } from "@/context/prompt"
 import { AuditListView } from "@/components/audit/audit-list-view"
 import { useHomeData } from "./home/use-home-data"
+import { useLanguage } from "@/context/language"
 
 export default function Home() {
   return <HomeDesign />
 }
 
 function HomePromptInput(props: { directory?: string }) {
+  const language = useLanguage()
   return (
-    <SDKProvider directory={props.directory ?? ""}>
+    <>
+      <h1 class="sr-only">{language.t("home.title")}</h1>
+      <SDKProvider directory={props.directory ?? ""}>
       <LocalProvider>
         <FileProvider>
           <CommentsProvider>
@@ -27,7 +31,8 @@ function HomePromptInput(props: { directory?: string }) {
           </CommentsProvider>
         </FileProvider>
       </LocalProvider>
-    </SDKProvider>
+      </SDKProvider>
+    </>
   )
 }
 

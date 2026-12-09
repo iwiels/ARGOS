@@ -222,7 +222,7 @@ export function TerminalPanel() {
       aria-label={language.t("terminal.title")}
       aria-hidden={!opened()}
       inert={!opened()}
-      class="relative w-full shrink-0 overflow-hidden rounded-xl border border-border-weaker-base/80 bg-bg-surface shadow-xs transition-[height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      class="relative w-full shrink-0 overflow-hidden rounded-lg border border-border-weaker-base/80 bg-bg-surface shadow-xs transition-[height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
       classList={{
         "border-0 shadow-none !h-0 !p-0 !m-0 hidden": !opened(),
         "motion-reduce:transition-none": !size.active(),
@@ -332,7 +332,7 @@ export function TerminalPanel() {
                   when={all().length > 0 && terminal.active()}
                   fallback={
                     <div class="flex flex-col items-center justify-center h-full p-6 text-center select-none bg-bg-surface">
-                      <div class="flex size-10 items-center justify-center rounded-xl bg-surface-base border border-border-weaker-base text-text-secondary mb-2.5 shadow-xs">
+                      <div class="flex size-10 items-center justify-center rounded-lg bg-surface-base border border-border-weaker-base text-text-secondary mb-2.5 shadow-xs">
                         <Icon name="terminal" class="size-5" />
                       </div>
                       <p class="text-xs font-semibold text-text-primary mb-1">

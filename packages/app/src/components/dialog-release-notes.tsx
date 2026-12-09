@@ -139,7 +139,7 @@ export function DialogReleaseNotes(props: { highlights: Highlight[] }) {
                 class="w-full h-full object-cover"
               />
             ) : (
-              <video src={feature()?.media!.src} autoplay loop muted playsinline class="w-full h-full object-cover" />
+              <video src={feature()?.media!.src} controls loop muted playsinline preload="metadata" class="w-full h-full object-cover" />
             )}
           </div>
         )}

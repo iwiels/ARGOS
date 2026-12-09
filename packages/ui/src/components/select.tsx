@@ -63,6 +63,9 @@ export type SelectProps<T> = Omit<
 
 export function Select<T>(props: SelectProps<T>) {
   const [local, others] = splitProps(props, [
+    "aria-label",
+    "aria-labelledby",
+    "aria-describedby",
     "class",
     "classList",
     "placeholder",
@@ -174,6 +177,9 @@ export function Select<T>(props: SelectProps<T>) {
     >
       <Kobalte.Trigger
         as="div"
+        aria-label={local["aria-label"]}
+        aria-labelledby={local["aria-labelledby"]}
+        aria-describedby={local["aria-describedby"]}
         data-component="select"
         data-appearance={local.appearance ?? "base"}
         data-invalid={local.invalid ? "" : undefined}
@@ -185,6 +191,9 @@ export function Select<T>(props: SelectProps<T>) {
           [local.class ?? ""]: !!local.class,
         }}
       >
+        <Show when={local["aria-label"]}>
+          <span class="sr-only">{local["aria-label"]}: </span>
+        </Show>
         <div data-slot="select-value">
           <Kobalte.Value<T> data-slot="select-value-text" class={local.valueClass}>
             {(st) => {

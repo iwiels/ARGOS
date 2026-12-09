@@ -109,12 +109,12 @@ test("keeps MCPs without an active isolated runtime disabled in the shared confi
 })
 
 test("reports Docker CLI and daemon availability separately from scanner readiness", () => {
-  expect(dockerRuntimeAvailability(null, null)).toMatchObject({
+  expect(dockerRuntimeAvailability(null, null, "win32")).toMatchObject({
     available: false,
-    reason: expect.stringContaining("Docker Engine"),
+    reason: expect.stringContaining("Docker CLI"),
   })
-  expect(dockerRuntimeAvailability(null, null).reason).toContain("WSL Integration for ArgosRuntime")
-  expect(dockerRuntimeAvailability("/usr/bin/docker", null).reason).toContain("WSL Integration for ArgosRuntime")
+  expect(dockerRuntimeAvailability(null, null, "win32").reason).toContain("WSL Integration for ArgosRuntime")
+  expect(dockerRuntimeAvailability("/usr/bin/docker", null, "win32").reason).toContain("WSL Integration for ArgosRuntime")
   expect(dockerRuntimeAvailability("/usr/bin/docker", null)).toMatchObject({
     available: false,
     path: "/usr/bin/docker",
@@ -155,6 +155,19 @@ test("reports Docker CLI and daemon availability separately from scanner readine
   })
 })
 
+test("gives Linux and macOS Docker guidance without mentioning WSL", () => {
+  const linuxMissing = dockerRuntimeAvailability(null, null, "linux")
+  expect(linuxMissing.reason).toContain("On Linux, install and start Docker Engine")
+  expect(linuxMissing.reason).not.toContain("WSL")
+  const linuxDaemon = dockerRuntimeAvailability("/usr/bin/docker", null, "linux")
+  expect(linuxDaemon.reason).toContain("start Docker Engine")
+  expect(linuxDaemon.reason).not.toContain("WSL")
+  expect(webAuditRuntimeAvailability(false, false, false, "linux").reason).toContain("On Linux")
+  expect(webAuditRuntimeAvailability(false, false, false, "linux").reason).not.toContain("WSL")
+  expect(webAuditRuntimeAvailability(false, false, false, "darwin").reason).not.toContain("WSL")
+  expect(webAuditRuntimeAvailability(false, false, false, "win32").reason).toContain("WSL Integration for ArgosRuntime")
+})
+
 test("reports a worker image ready only when Docker confirms the manifest-pinned image ID", () => {
   const docker = dockerRuntimeAvailability("/usr/bin/docker", "27.5.1")
   const imageId = `sha256:${"c".repeat(64)}`
@@ -164,8 +177,8 @@ test("reports a worker image ready only when Docker confirms the manifest-pinned
     reason: null,
   })
   expect(workerImageAvailability(docker, imageId, `sha256:${"d".repeat(64)}`).reason).toContain("does not match")
-  expect(workerImageAvailability(dockerRuntimeAvailability(null, null), imageId, null).reason).toContain(
-    "Docker Engine",
+  expect(workerImageAvailability(dockerRuntimeAvailability(null, null, "win32"), imageId, null).reason).toContain(
+    "Docker CLI",
   )
 })
 
